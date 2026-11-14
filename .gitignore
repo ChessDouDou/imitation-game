@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Data, weights, caches (shared Drive only, never in git)
+data/
+checkpoints/
+wandb/
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.parquet
+*.pgn
+*.pgn.zst
+*.zst
+
+# Secrets
+.env
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/

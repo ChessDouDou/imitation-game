@@ -1,0 +1,10 @@
+name: allie-small-greedy-baseline
+owner: andrew
+seed: 0
+model: allie-small
+decoding: greedy
+data:
+  test_split: allie_test
+  sf_cache: sf_cache_v1
+eval:
+  elo_bins: [1100, 1300, 1500, 1700, 1900, 2100, 2300, 2500]

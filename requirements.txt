@@ -1,0 +1,9 @@
+maia2==0.11.0
+python-chess
+torch
+peft
+pyyaml
+pandas
+pyarrow
+wandb
+pytest

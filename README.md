@@ -1,0 +1,43 @@
+# The Imitation Game
+
+10-423 course project (Fall 2026): Andrew Peng, Jeffrey Shen, Leo Yao.
+
+Human-like chess models (Allie, Maia-2) predict human moves well but do not play at the rating
+they condition on. We test whether search-free methods (rating-dependent decoding, GRPO + LoRA
+fine-tuning) close that strength gap while staying human-like.
+
+## Layout
+| Path | Contents |
+|---|---|
+| `src/imitation/` | Our code: data loading, strength metric, decoding, GRPO |
+| `scripts/` | Runnable entry points (eval, Stockfish precompute, training) |
+| `configs/` | One YAML per experiment |
+| `notebooks/` | Analysis, plots, and the Colab bootstrap |
+| `tests/` | Unit tests (metric code on hand-checked positions) |
+| `results/` | Small CSVs of final numbers used in reports |
+| `docs/` | Hours, research, AI-use, and compute logs |
+| `third_party/allie/` | Allie (submodule, upstream code, not ours) |
+
+Data, model weights, checkpoints, and the Stockfish cache are **not** in git. They live in the
+shared Google Drive folder and are read from `DATA_DIR` (see below).
+
+## Setup
+Python 3.11 (Allie requires it).
+```bash
+git clone --recurse-submodules git@github.com:ChessDouDou/imitation-game.git
+cd imitation-game
+python3.11 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+pip install -e third_party/allie
+pip install -e .
+export DATA_DIR=/path/to/shared/drive/imitation-game-data
+```
+On Colab, run `notebooks/colab_bootstrap.ipynb` first.
+
+## Workflow
+- One branch per task (`name/short-topic`), small PRs, one teammate reviews before merge.
+- One GitHub Issue per task with an assignee and due date.
+- Every experiment run logs config, seed, git commit, GPU type, and wall time.
+- Final numbers go in `results/*.csv`; report tables are built from those files.
+- Shared data files are versioned (`sf_cache_v1`, `v2`, ...) and never overwritten.
+- Log hours, AI use, and course changes in `docs/` as you go.

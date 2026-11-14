@@ -1,0 +1,3 @@
+[submodule "third_party/allie"]
+	path = third_party/allie
+	url = https://github.com/ippolito-cmu/allie.git
