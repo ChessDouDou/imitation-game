@@ -5,5 +5,4 @@ peft
 pyyaml
 pandas
 pyarrow
-wandb
 pytest

@@ -128,7 +128,7 @@ Tasks, dates, and per-deliverable checklists live in `docs/plan.md`. Shared inte
 - Layout: our code in `src/imitation/`, entry points in `scripts/`, one YAML per experiment in
   `configs/`, notebooks only for analysis and the Colab bootstrap, tests in `tests/`.
 - Data root comes from the `DATA_DIR` env var. Never hardcode personal paths.
-- Every run logs config, seed, git commit, hardware, and wall time (W&B team project). Final
+- Every run logs config, seed, git commit, hardware, and wall time. Final
   numbers go in `results/*.csv`; report tables are built from those files, never typed by hand.
 - Add a row to `docs/compute-log.md` for every non-trivial run, and to `docs/ai-use.md` when an
   agent wrote or changed code.
