@@ -105,12 +105,26 @@ Owners and dates live in GitHub Issues. Shared interfaces (agree before coding m
 `generate_moves(model, decoding, positions) -> moves` and
 `implied_elo(positions, moves, cache) -> per-bin Elo`. Update this section if they change.
 
+## Style and git workflow (follow exactly)
+- **All changes go through PRs.** Branch per task (`name/short-topic`), open a PR, a teammate
+  reviews before merge. Never push to `main` directly.
+- **Commit messages and PR descriptions are short.** One-line imperative commit subject; PR
+  description is 1-3 lines on what changed and why. No long summaries, checklists, or headers.
+- **No AI attribution text anywhere in git.** No `Co-Authored-By: Claude`, no "Generated with
+  Claude Code", no agent signatures in commits, PRs, issues, or code. (AI use is disclosed in
+  `docs/ai-use.md` instead, which the course requires.)
+- **Minimal or no code comments.** Write clear names and small functions instead. Comment only
+  when something is genuinely non-obvious (e.g. why a formula or threshold was chosen).
+- **Simple, clean code.** No speculative abstractions, config systems, or defensive handling for
+  cases that cannot happen. Don't add features nobody asked for.
+- **Never use em dashes** in code, docs, commits, or report text. Use commas, periods, or
+  parentheses.
+- Keep docs and replies concise; skip preamble and trailing summaries.
+
 ## Repo conventions
 - Layout: our code in `src/imitation/`, entry points in `scripts/`, one YAML per experiment in
   `configs/`, notebooks only for analysis and the Colab bootstrap, tests in `tests/`.
 - Data root comes from the `DATA_DIR` env var. Never hardcode personal paths.
-- Branch per task (`name/short-topic`), small PRs, a teammate reviews before merge. Do not push
-  to `main` directly.
 - Every run logs config, seed, git commit, hardware, and wall time (W&B team project). Final
   numbers go in `results/*.csv`; report tables are built from those files, never typed by hand.
 - Add a row to `docs/compute-log.md` for every non-trivial run, and to `docs/ai-use.md` when an
