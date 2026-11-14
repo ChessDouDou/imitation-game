@@ -1,41 +1,36 @@
 # Project plan (Nov 13 to Dec 10)
 
-Owners follow the proposal (Table 2): **Jeffrey** replication, data, round-robin harness.
-**Andrew** strength measurement (Stockfish cache, implied Elo) and the GRPO reward. **Leo**
-decoding and GRPO training. Everyone writes the report parts for their own area.
+What needs to be done and when. Ownership is not decided yet.
 
 ## Milestones
-| Date | Deliverable | Weight | Submitter |
-|---|---|---|---|
-| Fri Nov 20, 11:59pm | Midway exec summary, 3-4 pp | 20% | Andrew |
-| Nov 28 - Dec 1 | Liaison meeting 2 (book by Nov 24) | | Jeffrey |
-| Wed Dec 2, 11:59pm | Poster PDF | 20% | Jeffrey |
-| Fri Dec 4, 6:50-10pm | Poster session (all attend, 9 min talk + 3 min Q&A) | | all |
-| Thu Dec 10, 11:59pm | Final exec summary, 5-6 pp, and code upload | 32.5% + 10% | Leo |
+| Date | Deliverable | Weight |
+|---|---|---|
+| Fri Nov 20, 11:59pm | Midway exec summary, 3-4 pp | 20% |
+| Nov 28 - Dec 1 | Liaison meeting 2 (book by Nov 24) | |
+| Wed Dec 2, 11:59pm | Poster PDF | 20% |
+| Fri Dec 4, 6:50-10pm | Poster session (all attend, 9 min talk + 3 min Q&A) | |
+| Thu Dec 10, 11:59pm | Final exec summary, 5-6 pp, and code upload | 32.5% + 10% |
 Internal deadline for every deliverable: submit by 6pm on the due date. No grace days.
 Other conflicts: Quiz 5 Mon Nov 16, Thanksgiving Thu Nov 26, Quiz 6 Mon Nov 30.
 
-## Syncs
-Mon and Thu, 20 min: what's done, what's blocked, next. Update this file when dates move.
-
 ## Week 1: midway (Nov 13-20)
-The proposal promised these by Nov 20. "Done" means a merged PR and a CSV in `results/`.
-1. Allie replication table (Jeffrey)
-2. Stockfish cache and implied-Elo fit (Andrew)
-3. RQ1 implied-Elo curves for Allie and Maia-2, greedy and sampling (Andrew, Jeffrey)
-4. Global temperature and top-p sweeps (Leo)
-5. GRPO running on the 124M model (Leo). Fallback: loop runs on a small subset, no tuned result.
+Promised in the proposal for Nov 20. "Done" means a merged PR and a CSV in `results/`.
+1. Allie replication table
+2. Stockfish cache and implied-Elo fit
+3. RQ1 implied-Elo curves for Allie and Maia-2, greedy and sampling
+4. Global temperature and top-p sweeps
+5. GRPO running on the 124M model (fallback: loop runs on a small subset, no tuned result)
 
-| Day | Jeffrey | Andrew | Leo |
+| Day | Replication and data | Strength metric | Decoding and GRPO |
 |---|---|---|---|
-| Fri 13 | Clone, set up Python 3.11 env, load Allie test split | Merge setup PR, Drive folder, download Allie weights + test split | Clone, set up env, load Allie-small and generate one move |
+| Fri 13 | Everyone: clone, Python 3.11 env. Shared Drive folder with Allie weights + test split | | |
 | Sat 14 | `allie_test.py`, move-match on 1k positions | `winprob.py` + tests; `precompute_stockfish.py`, time 100 positions | `generate_moves` (greedy, temperature, top-p), ms/move timing |
-| Sun 15 | `calib_positions.py`: dev/test splits, **due noon** (blocks the cache) | Start full cache run overnight on the PC | Sweep script on a stub cache |
-| Mon 16 | Full Allie move-match run (target 55.7%) | `implied_elo.py` + tests (pair with Jeffrey) | Global sweeps on dev once cache lands |
-| Tue 17 | Maia-2 Blitz in `generate_moves`; RQ1 runs | RQ1 runs, calibration plot | GRPO loop on 124M (`train/grpo.py`) |
-| Wed 18 | Replication table, write Sec 2 and 3 | RQ1 figure, write Sec 1, metric part of 4, 7 | Sweep figure, write method part of 4, Sec 6 |
-| Thu 19 | Full draft merged in Overleaf; everyone reads all of it | Sec 5 baseline results text | Skeleton tables for RQ2, RQ3 |
-| Fri 20 | Fix review issues | Run checklist below, submit by 6pm | Fix review issues |
+| Sun 15 | `calib_positions.py` dev/test splits, **due noon** (blocks the cache) | Start full cache run overnight | Sweep script on a stub cache |
+| Mon 16 | Full Allie move-match run (target 55.7%) | `implied_elo.py` + tests (pair-program) | Global sweeps on dev once cache lands |
+| Tue 17 | Maia-2 Blitz in `generate_moves` | RQ1 runs and calibration plot | GRPO loop on 124M (`train/grpo.py`) |
+| Wed 18 | Replication table | RQ1 figure | Sweep figure, GRPO smoke run |
+| Thu 19 | Full draft in Overleaf; all three read all of it | | |
+| Fri 20 | Fix review issues, run the checklist below, submit by 6pm | | |
 
 ### Midway checklist (handout 2.3 + rubric)
 - [ ] Course template, title box with 3 names + Andrew emails, 3-4 pp excluding refs, no appendix
@@ -55,38 +50,32 @@ The proposal promised these by Nov 20. "Done" means a merged PR and a CSV in `re
 - [ ] One Phigrade group submission, all 3 members added
 
 ## Week 2: methods (Nov 21-27)
-| Who | Work | Done when |
-|---|---|---|
-| Leo | Fit tau(k) and g(k) per bin on dev, evaluate on test (RQ2) | RQ2 table filled |
-| Leo, Andrew | GRPO on 124M tuned, then 355M (RQ3) | RQ3 row in results CSV |
-| Andrew | Density-ratio reward, model loss histograms, reward sanity checks | Reward unit tests pass |
-| Jeffrey | Round-robin harness, Bradley-Terry Elo | Independent check runs on 2 models |
-| Jeffrey | Stretch: Maia Testset build, Maia-2 replication (53.25%) | Row in replication table |
+| Work | Done when |
+|---|---|
+| Fit tau(k) and g(k) per bin on dev, evaluate on test (RQ2) | RQ2 table filled |
+| Density-ratio reward, model loss histograms, reward sanity checks | Reward unit tests pass |
+| GRPO on 124M tuned, then 355M (RQ3) | RQ3 row in results CSV |
+| Round-robin harness, Bradley-Terry Elo | Independent check runs on 2 models |
+| Stretch: Maia Testset build, Maia-2 replication (53.25%) | Row in replication table |
 
 ## Week 3: final results (Nov 28 - Dec 1)
-- Final test-split evaluation of every method (all). **Results frozen Tue Dec 1.**
-- Liaison meeting 2 (all). Be ready to explain every part of the code.
+- Final test-split evaluation of every method. **Results frozen Tue Dec 1.**
+- Liaison meeting 2. Everyone ready to explain every part of the code.
 - Main figures: calibration error per bin by method; move-match vs calibration frontier;
   replication table; ms/move.
 
 ## Poster (Dec 1-4)
 - Dec 1-2: build from template (3x3 slides under 3x1 header, nothing below header line), file
-  named `{GROUP NUMBER} - {PROJECT TITLE}` (Jeffrey assembles, each owner makes their slides).
+  named `{GROUP NUMBER} - {PROJECT TITLE}`.
 - Must cover motivation, methods, results with error analysis, and a brief legible AI-use and
   human-work disclosure.
 - Dec 3: rehearse the 9-minute talk; everyone can answer questions on every part.
 
 ## Final report and code (Dec 5-10)
-| Section | Owner |
-|---|---|
-| 1 Intro, 9 Conclusion | Andrew |
-| 2 Dataset and Task, 3 Related Work | Jeffrey |
-| 4 Methods | Leo (decoding, GRPO), Andrew (metric, reward) |
-| 5 Experiments (pilots, timing per epoch and eval, hardware) | all, merged by Leo |
-| 6 Code overview with line numbers | each owner for their code |
-| 7 Timeline, human work, AI use (hours table from `docs/hours.md`) | Leo |
-| 8 Research log (from `docs/research-log.md`, "arguably the most important") | all |
-| 10 Compute thought-experiment ($1,000) | Andrew |
+Sections: 1 Intro; 2 Dataset and Task; 3 Related Work (8+); 4 Methods; 5 Experiments (pilots,
+timing per epoch and eval, hardware); 6 Code overview with line numbers; 7 Timeline, human work,
+AI use (hours table from `docs/hours.md`); 8 Research log (from `docs/research-log.md`, "arguably
+the most important"); 9 Conclusion; 10 Compute thought-experiment ($1,000).
 - Dec 5-7 draft, Dec 8 full read by all three, Dec 9 fixes, Dec 10 submit by 6pm.
 - Strict 5-6 pp; appendices allowed but core content stays in the main 6 pages.
 - Code upload: code only, no data. Freeze the commit referenced by line numbers (tag `final`).
