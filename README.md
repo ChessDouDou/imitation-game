@@ -26,6 +26,7 @@ Python 3.11 (Allie requires it).
 ```bash
 git clone --recurse-submodules git@github.com:ChessDouDou/imitation-game.git
 cd imitation-game
+git config core.hooksPath .githooks
 python3.11 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 pip install -e third_party/allie

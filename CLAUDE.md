@@ -107,7 +107,10 @@ Owners and dates live in GitHub Issues. Shared interfaces (agree before coding m
 
 ## Style and git workflow (follow exactly)
 - **All changes go through PRs.** Branch per task (`name/short-topic`), open a PR, a teammate
-  reviews before merge. Never push to `main` directly.
+  reviews before merge. Never push to `main` directly. This is enforced by `.githooks/pre-push`
+  (enabled with `git config core.hooksPath .githooks`; Claude Code sets it at session start)
+  and by deny rules in `.claude/settings.json`. Never bypass them (`--no-verify`, force push,
+  changing `core.hooksPath`).
 - **Commit messages and PR descriptions are short.** One-line imperative commit subject; PR
   description is 1-3 lines on what changed and why. No long summaries, checklists, or headers.
 - **No AI attribution text anywhere in git.** No `Co-Authored-By: Claude`, no "Generated with
