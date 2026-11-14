@@ -101,7 +101,7 @@ No grace days on project work. Late: 1-5 days = 90/75/55/30/0%.
 | 10 | `src/imitation/decoding/sweep.py` | tau(k), g(k) sweep and ms/move (RQ2) | after |
 | 11 | `src/imitation/train/grpo.py` | GRPO + LoRA (RQ3) | after |
 | 12 | `src/imitation/eval/roundrobin.py` | Bot round-robin, Bradley-Terry Elo | after |
-Owners and dates live in GitHub Issues. Shared interfaces (agree before coding modules 2, 7, 9):
+Owners, dates, and per-deliverable checklists live in `docs/plan.md`. Shared interfaces (agree before coding modules 2, 7, 9):
 `generate_moves(model, decoding, positions) -> moves` and
 `implied_elo(positions, moves, cache) -> per-bin Elo`. Update this section if they change.
 
