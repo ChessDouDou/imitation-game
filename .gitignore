@@ -9,7 +9,6 @@ venv/
 # Data, weights, caches (shared Drive only, never in git)
 data/
 checkpoints/
-wandb/
 *.pt
 *.pth
 *.safetensors
