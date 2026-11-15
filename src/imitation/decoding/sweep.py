@@ -4,16 +4,10 @@ from typing import Any, Callable, Mapping, Sequence
 import subprocess
 import time
 
-import chess
 import pandas as pd
 import torch
 
-from imitation.decoding.generate import (
-    AllieModel,
-    DecodingConfig,
-    position_to_game,
-    timed_generate_moves,
-)
+from imitation.decoding.generate import AllieModel, DecodingConfig, timed_generate_moves
 
 ImpliedEloFn = Callable[
     [Sequence[Mapping[str, Any]], Sequence[str], Any],
@@ -39,39 +33,20 @@ def _hardware_label(device: torch.device) -> str:
     return device.type
 
 
-def _position_id(pos: Mapping[str, Any], idx: int) -> Any:
-    return pos.get("position_id", idx)
-
-
-def _target_bin(pos: Mapping[str, Any]) -> int:
-    if "target_elo" in pos:
-        return int(pos["target_elo"])
-    if "k" in pos:
-        return int(pos["k"])
-    return int(pos["white_elo"])
-
-
 def compute_move_match(
     positions: Sequence[Mapping[str, Any]],
     moves: Sequence[str],
 ) -> tuple[float, dict[int, float]]:
-    total_hits = 0
-    total_count = 0
     bin_hits: dict[int, int] = defaultdict(int)
     bin_counts: dict[int, int] = defaultdict(int)
 
     for pos, move in zip(positions, moves):
-        human_move = pos.get("human_move")
-        if not human_move:
-            continue
-        k = _target_bin(pos)
-        hit = int(move == human_move)
-        total_hits += hit
-        total_count += 1
-        bin_hits[k] += hit
+        k = int(pos["target_elo"])
+        bin_hits[k] += int(move == pos["human_move"])
         bin_counts[k] += 1
 
-    overall = total_hits / total_count if total_count > 0 else float("nan")
+    total = sum(bin_counts.values())
+    overall = sum(bin_hits.values()) / total if total > 0 else float("nan")
     per_bin = {k: bin_hits[k] / bin_counts[k] for k in sorted(bin_counts)}
     return overall, per_bin
 
@@ -80,43 +55,6 @@ def compute_calibration_error(per_bin_elo: Mapping[int, float]) -> float:
     if not per_bin_elo:
         return float("nan")
     return sum(abs(elo - k) for k, elo in per_bin_elo.items()) / len(per_bin_elo)
-
-
-def build_stub_cache(positions: Sequence[Mapping[str, Any]]) -> pd.DataFrame:
-    """Deterministic placeholder Stockfish cache for smoke-testing sweeps before sf_cache_v1 exists."""
-    rows: list[dict[str, Any]] = []
-    for idx, pos in enumerate(positions):
-        pid = _position_id(pos, idx)
-        board = position_to_game(pos).board
-        legal = [m.uci() for m in board.legal_moves]
-        human = pos.get("human_move")
-        for rank, move_uci in enumerate(legal):
-            loss = 0.0 if move_uci == human else min(50.0, float((rank % 10) * 3))
-            rows.append({"position_id": pid, "move_uci": move_uci, "loss": loss})
-    return pd.DataFrame(rows)
-
-
-def stub_implied_elo(
-    positions: Sequence[Mapping[str, Any]],
-    moves: Sequence[str],
-    cache: pd.DataFrame,
-) -> dict[int, float]:
-    """Placeholder implied Elo map from mean move loss for local smoke testing only."""
-    lookup = cache.set_index(["position_id", "move_uci"])["loss"].to_dict()
-    bin_losses: dict[int, list[float]] = defaultdict(list)
-
-    for idx, (pos, move) in enumerate(zip(positions, moves)):
-        pid = _position_id(pos, idx)
-        loss = float(lookup.get((pid, move), 15.0))
-        bin_losses[_target_bin(pos)].append(loss)
-
-    # Rough decreasing surrogate: 0 loss -> 2500 Elo, 25 loss -> 1100 Elo.
-    per_bin: dict[int, float] = {}
-    for k, losses in sorted(bin_losses.items()):
-        mean_loss = sum(losses) / len(losses)
-        elo = 2500.0 - (mean_loss / 25.0) * 1400.0
-        per_bin[k] = max(500.0, min(3000.0, elo))
-    return per_bin
 
 
 def build_global_configs(
@@ -156,6 +94,8 @@ def run_global_sweep(
     hardware = _hardware_label(model.device)
     rows: list[dict[str, Any]] = []
 
+    timed_generate_moves(model, configs[0], positions[:batch_size], batch_size=batch_size, seed=seed)
+
     for cfg in configs:
         t0 = time.perf_counter()
         moves, ms_per_move = timed_generate_moves(
@@ -178,6 +118,7 @@ def run_global_sweep(
             "move_match": move_match,
             "cal_error": cal_error,
             "ms_per_move": ms_per_move,
+            "batch_size": batch_size,
             "n_positions": len(positions),
             "seed": seed,
             "git_commit": commit,
@@ -196,8 +137,7 @@ def run_global_sweep(
 def select_best_global(df: pd.DataFrame) -> pd.Series:
     if df.empty:
         raise ValueError("Sweep DataFrame is empty")
-    best_idx = df["cal_error"].idxmin()
-    return df.loc[best_idx]
+    return df.loc[df["cal_error"].idxmin()]
 
 
 def save_sweep_results(df: pd.DataFrame, output_path: str | Path) -> Path:

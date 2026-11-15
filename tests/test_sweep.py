@@ -2,40 +2,16 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
-import torch
-from optimum.bettertransformer import BetterTransformer
-from transformers import AutoModelForCausalLM, GPT2Config
 
-from modeling.data import UCITokenizer
-from modeling.model import CausalLMWithControlToken, CausalLMWithRegressionHead
-
+from conftest import build_stub_cache, stub_implied_elo
 from imitation.decoding import (
-    AllieModel,
     build_global_configs,
-    build_stub_cache,
     compute_calibration_error,
     compute_move_match,
     run_global_sweep,
     save_sweep_results,
     select_best_global,
-    stub_implied_elo,
 )
-
-
-def _make_tiny_allie(max_length: int = 64) -> AllieModel:
-    torch.manual_seed(0)
-    tokenizer = UCITokenizer(max_length=max_length)
-    cfg = GPT2Config(
-        vocab_size=len(tokenizer),
-        n_positions=max_length,
-        n_embd=32,
-        n_layer=2,
-        n_head=2,
-    )
-    base = BetterTransformer.transform(AutoModelForCausalLM.from_config(cfg))
-    model = CausalLMWithRegressionHead(CausalLMWithControlToken(base))
-    model.eval()
-    return AllieModel(model=model, tokenizer=tokenizer, device=torch.device("cpu"))
 
 
 def _sample_positions() -> list[dict]:
@@ -68,13 +44,12 @@ def test_build_global_configs() -> None:
     ]
 
 
-def test_run_global_sweep_with_stub_cache_and_csv_roundtrip(tmp_path: Path) -> None:
-    allie = _make_tiny_allie()
+def test_run_global_sweep_with_stub_cache_and_csv_roundtrip(tiny_allie, tmp_path: Path) -> None:
     positions = _sample_positions()
     cache = build_stub_cache(positions)
 
     df = run_global_sweep(
-        allie,
+        tiny_allie,
         positions,
         cache,
         stub_implied_elo,
@@ -98,5 +73,4 @@ def test_run_global_sweep_with_stub_cache_and_csv_roundtrip(tmp_path: Path) -> N
     assert best["cal_error"] == df["cal_error"].min()
 
     out_csv = save_sweep_results(df, tmp_path / "sweep.csv")
-    loaded = pd.read_csv(out_csv)
-    assert len(loaded) == 5
+    assert len(pd.read_csv(out_csv)) == 5

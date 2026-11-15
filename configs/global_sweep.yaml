@@ -3,7 +3,6 @@ seed: 0
 model: allie-small
 model_config: third_party/allie/pretrain_config/ablations/small.yaml
 checkpoint_relpath: models/ablations/small/best.pt
-precision: float32
 batch_size: 32
 include_greedy: true
 temperatures: [0.3, 0.5, 0.7, 0.8, 0.9, 1.0, 1.2, 1.5, 2.0]
