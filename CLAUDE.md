@@ -105,6 +105,13 @@ Tasks, dates, and per-deliverable checklists live in `docs/plan.md`. Shared inte
 `generate_moves(model, decoding, positions) -> moves` and
 `implied_elo(positions, moves, cache) -> per-bin Elo`. Update this section if they change.
 
+Data formats (proposed in PR #2, confirm before building modules 4, 5, 7):
+- Positions: `$DATA_DIR/calib_{dev,test}.parquet`, one row per position with `position_id`,
+  `moves_uci` (space-separated history), `target_elo` (the **bin center**, e.g. 1500, not the
+  player's rating), `human_move`, optional `time_control`.
+- Stockfish cache: `$DATA_DIR/sf_cache_v1.parquet`, one row per legal move with `position_id`,
+  `move_uci`, `loss`.
+
 ## Style and git workflow (follow exactly)
 - **All changes go through PRs.** Branch per task (`name/short-topic`), open a PR, a teammate
   reviews before merge. Never push to `main` directly. This is enforced by `.githooks/pre-push`
