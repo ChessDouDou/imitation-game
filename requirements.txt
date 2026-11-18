@@ -1,6 +1,10 @@
 maia2==0.11.0
 python-chess
 torch
+transformers==4.39.3
+optimum==1.18.0
+omegaconf
+datasets
 peft
 pyyaml
 pandas

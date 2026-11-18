@@ -27,12 +27,15 @@ Python 3.11 (Allie requires it).
 git clone --recurse-submodules git@github.com:ChessDouDou/imitation-game.git
 cd imitation-game
 git config core.hooksPath .githooks
-python3.11 -m venv .venv && source .venv/bin/activate
+conda create -n imitation python=3.11 && conda activate imitation
 pip install -r requirements.txt
-pip install -e third_party/allie
+pip install --no-deps -e third_party/allie
 pip install -e .
 export DATA_DIR=/path/to/shared/drive/imitation-game-data
 ```
+Allie goes in with `--no-deps` because it pins `torch==2.2.2`, which conflicts with Maia-2
+(torch 2.8) and doesn't support the RTX 5080. Allie's code runs fine on torch 2.8.
+
 On Colab, run `notebooks/colab_bootstrap.ipynb` first.
 
 ## Workflow
