@@ -113,8 +113,9 @@ Data formats (proposed in PR #2, confirm before building modules 4, 5, 7):
   `ply`, `mover_elo`, `opponent_elo`, `clock_s`.
 - `$DATA_DIR` layout mirrors Hugging Face: `models/{ablations/small,medium}/best.pt`,
   `data/lichess-2022-blitz-test/2022-test-annotated.jsonl`.
-- Stockfish cache: `$DATA_DIR/sf_cache_v1.parquet`, one row per legal move with `position_id`,
-  `move_uci`, `loss`.
+- Stockfish cache: `$DATA_DIR/sf_cache_v1.parquet` (`scripts/precompute_stockfish.py`,
+  resumable), one row per legal move with `position_id`, `move_uci`, `cp` (mover's view after
+  the move, capped at +/-1000), `loss` (Win% loss vs the best legal move), `cpl`.
 
 ## Style and git workflow (follow exactly)
 - **All changes go through PRs.** Branch per task (`name/short-topic`), open a PR, a teammate
