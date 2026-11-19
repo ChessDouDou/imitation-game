@@ -23,7 +23,8 @@ Other conflicts: Thanksgiving Thu Nov 26, Quiz 6 Mon Nov 30.
 | Stockfish cache v1 (`scripts/precompute_stockfish.py`) | Done Nov 19 1:15am: 40k positions, 1.30M moves, 2 h 46 min; validated (research log). Not yet on the shared Drive |
 | Implied Elo (`metric/implied_elo.py`) | Done: balanced positions, least-squares line, mean loss + blunder rate, 95% bootstrap intervals (in `eval_calibration.py` and the figures; not in the overnight RQ1 run, which uses the earlier code, so rerun RQ1 for intervals, ~15 min) |
 | Allie + Maia-2 decoding (`decoding/`) | Done; Maia-2 matches its own inference to 1e-4 |
-| RQ1/RQ3 eval (`scripts/eval_calibration.py`) | Done: human noise-floor row, blunder columns, `--grpo_configs` for LoRA checkpoints; smoke-tested |
+| RQ1/RQ3 eval (`scripts/eval_calibration.py`) | Done: human noise-floor row, blunder columns, `--grpo_configs` for LoRA checkpoints |
+| **RQ1 results** (`results/rq1_calibration.csv`) | Done Nov 19 1:44am on test (20k positions): calibration error greedy 394/423/483, T=1 178/153/227 (Allie-small/medium/Maia-2), noise floor 65. No bootstrap intervals yet (overnight code predates them); rerun RQ1 for intervals |
 | Global temperature/top-p sweep (`scripts/run_global_sweep.py`) | Code done; needs the cache |
 | GRPO + LoRA (`train/`, `scripts/train_grpo.py`) | Code done; runs on real Allie-small on MPS (~2.5 s/step); needs the cache |
 | Figures (`scripts/make_figures.py`) | Done: calibration (+ blunder version), RQ2 calibration and chosen schedule, round-robin ratings, replication LaTeX table, main results LaTeX table (`results_table.tex`: calibration errors, move-match, ms/move per method, noise floor first); each output appears once its CSV exists |
