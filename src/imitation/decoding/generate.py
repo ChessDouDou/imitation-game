@@ -38,6 +38,27 @@ class AllieModel:
     tokenizer: UCITokenizer
     device: torch.device
 
+    def legal_logits(
+        self, positions: Sequence[Mapping[str, Any]], elo_shift: int = 0
+    ) -> list[tuple[list[str], torch.Tensor]]:
+        games = [position_to_game(pos, elo_shift=elo_shift) for pos in positions]
+        batch = self.tokenizer.pad_and_collate(games, return_labels=False)
+        attention_mask = batch["attention_mask"].to(self.device)
+        outputs = self.model(
+            input_ids=batch["input_ids"].to(self.device),
+            attention_mask=attention_mask,
+            position_ids=batch["position_ids"].to(self.device),
+        )
+        last_idx = attention_mask.sum(dim=1).long() - 1
+        batch_idx = torch.arange(len(games), device=self.device)
+        next_logits = outputs["logits"][batch_idx, last_idx].float().cpu()
+        out = []
+        for i, game in enumerate(games):
+            legal = game.legal_moves
+            ids = torch.tensor([self.tokenizer.token_to_id[m] for m in legal], dtype=torch.long)
+            out.append((legal, next_logits[i, ids]))
+        return out
+
 
 def load_allie(
     config_path: str | Path,
@@ -127,36 +148,8 @@ def timed_generate_moves(
     with torch.inference_mode():
         for start in range(0, len(positions), batch_size):
             chunk = positions[start : start + batch_size]
-            games = [position_to_game(pos, elo_shift=decoding.elo_shift) for pos in chunk]
-            batch = model.tokenizer.pad_and_collate(games, return_labels=False)
-
-            input_ids = batch["input_ids"].to(model.device)
-            attention_mask = batch["attention_mask"].to(model.device)
-            position_ids = batch["position_ids"].to(model.device)
-            last_idx = attention_mask.sum(dim=1).long() - 1
-
-            outputs = model.model(
-                input_ids=input_ids,
-                attention_mask=attention_mask,
-                position_ids=position_ids,
-            )
-
-            batch_idx = torch.arange(len(games), device=model.device)
-            next_logits = outputs["logits"][batch_idx, last_idx].float().cpu()
-
-            for i, game in enumerate(games):
-                legal_moves = game.legal_moves
-                legal_ids = torch.tensor(
-                    [model.tokenizer.token_to_id[m] for m in legal_moves],
-                    dtype=torch.long,
-                )
-                move = select_move_from_logits(
-                    next_logits[i, legal_ids],
-                    legal_moves,
-                    decoding,
-                    generator=generator,
-                )
-                moves_out.append(move)
+            for legal, logits in model.legal_logits(chunk, decoding.elo_shift):
+                moves_out.append(select_move_from_logits(logits, legal, decoding, generator=generator))
 
     _sync_if_cuda(model.device)
     elapsed_ms = (time.perf_counter() - t0) * 1000.0
