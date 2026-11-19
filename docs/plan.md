@@ -20,7 +20,7 @@ Other conflicts: Thanksgiving Thu Nov 26, Quiz 6 Mon Nov 30.
 | Allie replication (`scripts/eval_movematch.py`) | Done: medium 55.57% vs paper 55.7%; small 54.4% (`results/`) |
 | Calibration positions (`scripts/make_calib_positions.py`) | Done: 2.5k dev + 2.5k test per bin, up to 3 per player-game |
 | Win%, move loss, blunders (`metric/winprob.py`) | Done |
-| Stockfish cache v1 (`scripts/precompute_stockfish.py`) | **Running** on the Mac (40k positions, MultiPV 1e6, ~0.26 s/position, done ~2am Nov 19); log in `$DATA_DIR/sf_cache_v1.log` |
+| Stockfish cache v1 (`scripts/precompute_stockfish.py`) | Done Nov 19 1:15am: 40k positions, 1.30M moves, 2 h 46 min; validated (research log). Not yet on the shared Drive |
 | Implied Elo (`metric/implied_elo.py`) | Done: balanced positions, least-squares line, mean loss + blunder rate, 95% bootstrap intervals (in `eval_calibration.py` and the figures; not in the overnight RQ1 run, which uses the earlier code, so rerun RQ1 for intervals, ~15 min) |
 | Allie + Maia-2 decoding (`decoding/`) | Done; Maia-2 matches its own inference to 1e-4 |
 | RQ1/RQ3 eval (`scripts/eval_calibration.py`) | Done: human noise-floor row, blunder columns, `--grpo_configs` for LoRA checkpoints; smoke-tested |
