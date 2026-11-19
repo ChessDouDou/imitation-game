@@ -71,7 +71,7 @@ No grace days on project work. Late: 1-5 days = 90/75/55/30/0%.
   bucket, so our 2100-2500 bins condition it identically. Its replication (53.25%, needs the
   12.9GB Dec 2019 dump) is **dropped**: the Allie replication meets the course requirement.
 - **Lichess open database** (CC0): database.lichess.org.
-- Large downloads (anything over ~1GB) go to the shared Drive folder once, not to every machine.
+- Public weights and data come from Hugging Face (`scripts/fetch_data.py`); our generated data is shared on Delta (`docs/delta.md`). Google Drive holds a frozen Nov 19 backup only.
 
 ## Method spec (starting values; change them here if we change them)
 - **Time control:** Allie is blitz-only, so all calibration is on **blitz**. Use Maia-2's Blitz
@@ -90,7 +90,7 @@ No grace days on project work. Late: 1-5 days = 90/75/55/30/0%.
   Move loss = Win%(best move) - Win%(after move). Blunder = loss >= 20. Also report centipawn
   loss capped at 1000 for comparability.
 - **Stockfish cache:** evaluate *every* legal move of every calibration position once and store
-  it (`sf_cache_v1.parquet` on Drive). All metrics and GRPO rewards are lookups into it; no
+  it (`sf_cache_v1.parquet`, shared on Delta). All metrics and GRPO rewards are lookups into it; no
   Stockfish in the training loop. Score human and model moves in the same positions with the
   same settings. Never overwrite a cache version; make `v2`.
 - **Implied Elo** (`metric/implied_elo.py`): only **balanced** positions (|best-move cp| <= 300),
