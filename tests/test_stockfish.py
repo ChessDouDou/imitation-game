@@ -32,7 +32,18 @@ def test_mate_in_one_scored_from_movers_side(engine) -> None:
     assert rows["a7a6"]["loss"] > 0.0
 
 
-def test_hanging_queen_is_a_blunder(engine) -> None:
-    rows = {r["move_uci"]: r for r in evaluate_position(engine, "e2e4 e7e5 d1h5 b8c6", nodes=5000)}
+@pytest.mark.parametrize("multipv", [False, True])
+def test_hanging_queen_is_a_blunder(engine, multipv: bool) -> None:
+    nodes = 200_000 if multipv else 5000
+    rows = {r["move_uci"]: r for r in evaluate_position(engine, "e2e4 e7e5 d1h5 b8c6", nodes, multipv)}
     assert rows["h5f7"]["loss"] >= 20.0
     assert rows["h5e5"]["loss"] >= 20.0
+
+
+def test_multipv_scores_every_move_like_per_move(engine) -> None:
+    for moves in ("e2e4 e7e5", "f2f3 e7e5 g2g4"):
+        multi = {r["move_uci"]: r for r in evaluate_position(engine, moves, 200_000, multipv=True)}
+        single = {r["move_uci"]: r for r in evaluate_position(engine, moves, 20_000)}
+        assert multi.keys() == single.keys()
+        assert min(r["loss"] for r in multi.values()) == 0.0
+    assert multi["d8h4"]["cp"] == 1000 and multi["d8h4"]["loss"] == 0.0

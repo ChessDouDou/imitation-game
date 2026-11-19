@@ -16,11 +16,11 @@ def _init_worker() -> None:
     _engine = open_engine()
 
 
-def _run_chunk(job: tuple[Path, list[dict], int]) -> int:
-    out_path, rows, nodes = job
+def _run_chunk(job: tuple[Path, list[dict], int, bool]) -> int:
+    out_path, rows, nodes, multipv = job
     records = []
     for row in rows:
-        for rec in evaluate_position(_engine, row["moves_uci"], nodes):
+        for rec in evaluate_position(_engine, row["moves_uci"], nodes, multipv):
             records.append({"position_id": row["position_id"], **rec})
     tmp_path = out_path.with_suffix(".tmp")
     pd.DataFrame(records).to_parquet(tmp_path, index=False)
@@ -32,7 +32,8 @@ def main() -> None:
     data_dir = Path(os.environ["DATA_DIR"])
     parser = argparse.ArgumentParser(description="Evaluate every legal move of every calibration position.")
     parser.add_argument("--version", default="v1")
-    parser.add_argument("--nodes", type=int, default=100_000)
+    parser.add_argument("--nodes", type=int, default=100_000, help="Per legal move, or per position with --multipv.")
+    parser.add_argument("--multipv", action="store_true", help="One search per position scoring all legal moves.")
     parser.add_argument("--workers", type=int, default=os.cpu_count())
     parser.add_argument("--chunk_size", type=int, default=50)
     parser.add_argument("--limit", type=int, default=None)
@@ -55,8 +56,9 @@ def main() -> None:
     for i in range(0, len(records), args.chunk_size):
         part = parts_dir / f"{i // args.chunk_size:05d}.parquet"
         if not part.exists():
-            jobs.append((part, records[i : i + args.chunk_size], args.nodes))
-    print(f"{len(records)} positions, {len(jobs)} chunks to run, {args.workers} workers, {args.nodes} nodes")
+            jobs.append((part, records[i : i + args.chunk_size], args.nodes, args.multipv))
+    mode = "multipv" if args.multipv else "per-move"
+    print(f"{len(records)} positions, {len(jobs)} chunks to run, {args.workers} workers, {args.nodes} nodes {mode}")
 
     t0 = time.perf_counter()
     done = 0
