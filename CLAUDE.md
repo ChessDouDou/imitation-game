@@ -4,6 +4,24 @@ Team: Andrew Peng (apeng2), Jeffrey Shen (jshen3), Leo Yao (leoyao). Undergrad s
 This file is the shared context for everyone's coding agents. Keep it current: if a decision
 changes, update it here in the same PR.
 
+## Current state: read `docs/` first
+This file is the **spec** (what we do and how). `docs/` is the **live state** (what is done, what
+was decided, what is left). Before starting any task:
+1. Read `docs/plan.md`: status table, decisions log, what is left, and the deadline schedule.
+2. Skim the newest rows of `docs/research-log.md`: recent findings, failures, and changes of
+   course, with causes. Don't redo something that already failed there.
+3. Check `results/` for the latest numbers; never quote a number that isn't in a CSV there.
+
+Keep docs updated **in the same PR as the change**, not afterwards:
+- `docs/plan.md`: update the status row when a piece lands; add to the decisions log when a
+  choice is made; keep "what is left" accurate.
+- `docs/research-log.md`: anything that surprised us, failed, or changed the method, with the
+  cause. The final report's research log is built from it.
+- `docs/compute-log.md`: every non-trivial run (hardware, wall time).
+- `docs/ai-use.md`: every agent-written or agent-changed piece of code, and how it was verified.
+- This file: any change to the method spec, data formats, or interfaces.
+Status lives only in `docs/plan.md`; don't copy it here.
+
 ## Project in one paragraph
 Human-like chess models (Allie, Maia-2) condition on a target rating k and predict human moves
 well, but do not *play* at rating k. In Allie's online study (7,483 games), greedy decoding
@@ -49,8 +67,9 @@ No grace days on project work. Late: 1-5 days = 90/75/55/30/0%.
   HF `yimingzhang/allie-models` (small 2.1GB, medium 7.3GB). Replication target: 55.7% top-1
   move-match (Table 3). Strength gap numbers: Table 4.
 - **Maia-2** (NeurIPS 2024): `pip install maia2` (pinned 0.11.0), github.com/CSSLab/maia2.
-  Replication target: 53.25% avg top-1 on the Maia Testset (Table 1), built from the Dec 2019
-  Lichess dump (12.9GB). Use the **Rapid** checkpoint for that replication only.
+  Blitz weights in `$DATA_DIR/models/maia2`. Its rating input saturates at a single ">=2000"
+  bucket, so our 2100-2500 bins condition it identically. Its replication (53.25%, needs the
+  12.9GB Dec 2019 dump) is **dropped**: the Allie replication meets the course requirement.
 - **Lichess open database** (CC0): database.lichess.org.
 - Large downloads (anything over ~1GB) go to the shared Drive folder once, not to every machine.
 
@@ -60,10 +79,13 @@ No grace days on project work. Late: 1-5 days = 90/75/55/30/0%.
 - **Elo conditioning:** self and opponent rating both set to k.
 - **Rating bins:** 1000-2600 in eight 200-Elo bins (centers 1100, 1300, ..., 2500).
 - **Calibration positions:** Allie's held-out 2022 blitz test split (`scripts/make_calib_positions.py`).
-  Bin by the mover's rating; one position per player per game; skip plies < 10 and positions
-  with under 30s on the clock; dev/test split by game. 1k dev and 1k test positions per bin
-  (only ~2k per bin per split exist). A 2023 Lichess month is the fallback if we need more.
-- **Move quality:** Stockfish 19, fixed node limit (start 1e5 nodes), 1 thread per process.
+  Bin by the mover's rating; up to 3 positions per player per game (`--per_player 3`); skip
+  plies < 10 and positions with under 30s on the clock; dev/test split by game. 2.5k dev and
+  2.5k test positions per bin (`--n_per_bin 2500`), 40k total. The earlier 1-per-player, 1k-per-bin
+  set is archived in `$DATA_DIR/archive/`. A 2023 Lichess month is the fallback if we need more.
+- **Move quality:** Stockfish 19, 1 thread per worker. Cache v1 uses one MultiPV search per
+  position over all legal moves at 1e6 nodes (`--multipv --nodes 1000000`); per-move search at
+  1e5 nodes is the other supported mode.
   Win% = 50 + 50 * (2 / (1 + exp(-0.00368208 * cp)) - 1) (Lichess formula).
   Move loss = Win%(best move) - Win%(after move). Blunder = loss >= 20. Also report centipawn
   loss capped at 1000 for comparability.
@@ -71,9 +93,14 @@ No grace days on project work. Late: 1-5 days = 90/75/55/30/0%.
   it (`sf_cache_v1.parquet` on Drive). All metrics and GRPO rewards are lookups into it; no
   Stockfish in the training loop. Score human and model moves in the same positions with the
   same settings. Never overwrite a cache version; make `v2`.
-- **Implied Elo:** per bin, human loss statistics (mean loss, blunder rate); fit a monotone map
-  from stats to Elo across bins. A model conditioned at k gets implied Elo = map(its stats on
-  band-k positions). **Calibration error** = mean over bins of |implied Elo - k|.
+- **Implied Elo** (`metric/implied_elo.py`): only **balanced** positions (|best-move cp| <= 300),
+  for humans and models alike, because decided positions give near-zero Win% loss for any move.
+  Per bin, compute the human statistic; fit one least-squares line Elo ~ statistic across the 8
+  bins; a model conditioned at k gets implied Elo = line(its statistic on band-k positions).
+  **Headline statistic: mean Win% loss.** Blunder rate is reported as a secondary metric
+  (`blunder_*` columns). **Calibration error** = mean over bins of |implied Elo - k|. The
+  `human` row (humans' own moves through the same line) is the noise floor; report it with
+  every result.
 - **Decoding:** per bin, grid-search tau in [0.3, 2.0] and g(k) in k +/- 600 on dev; report test.
 - **GRPO reward:** humans at k mostly play good moves and occasionally blunder, so match the
   *distribution* p_k(loss), not its mean. Reward r(m) = log p_k(loss(m)) - log q_k(loss(m)),
@@ -81,7 +108,8 @@ No grace days on project work. Late: 1-5 days = 90/75/55/30/0%.
   KL(q || p_k)). Naive rewards fail: closeness to the mean loss teaches steady middling play;
   log p_k(loss) alone makes nearly every move perfect.
   Group size G = 8, KL to the reference policy (beta about 0.05), LoRA rank 16 on attention +
-  MLP. Develop on Allie-small (124M), final runs on medium (355M).
+  MLP. Develop on Allie-small (87M params; "124M" counts GPT-2's full vocab), final runs on
+  medium (355M). Headline is sampled G = 8; `exact: true` is reported as an ablation.
 - **GRPO details** (`src/imitation/train/`): loss buckets with lower edges 0, 1, 2, 5, 10, 20,
   40 Win%; p_k and q_k are mixed with 1% uniform. q_k is a running average of the policy's exact
   bucket mass (the cache has every legal move), not a sample histogram. Policy = softmax over
@@ -94,32 +122,32 @@ No grace days on project work. Late: 1-5 days = 90/75/55/30/0%.
 - **Terms (use these everywhere):** target rating k, implied Elo, calibration error, move-match
   (top-1), search-free.
 
-## Code plan
-| # | Module | Purpose | Needed for midway |
-|---|---|---|---|
-| 1 | `src/imitation/data/allie_test.py` | Load Allie's test split | yes |
-| 2 | `scripts/eval_movematch.py` | Allie move-match per bin (target 55.7%) | yes |
-| 3 | `src/imitation/data/maia_testset.py` | Build Maia Testset, Maia-2 replication (53.25%) | if time |
-| 4 | `src/imitation/data/calib_positions.py` | Sample dev/test calibration positions | yes |
-| 5 | `scripts/precompute_stockfish.py` | Build the Stockfish cache (time on 100 positions first) | yes |
-| 6 | `src/imitation/metric/winprob.py` | cp to Win%, move loss, blunder flags | yes |
-| 7 | `src/imitation/metric/implied_elo.py` | Human stats, monotone fit, implied Elo, calibration error | yes |
-| 8 | `tests/test_metric.py` | Hand-checked positions (pair-program) | yes |
-| 9 | `scripts/eval_calibration.py` | Released Allie/Maia-2, greedy vs sampling, implied Elo per bin (RQ1) | yes |
-| 10 | `src/imitation/decoding/sweep.py` | tau(k), g(k) sweep and ms/move (RQ2) | after |
-| 11 | `src/imitation/train/grpo.py` | GRPO + LoRA (RQ3) | after |
-| 12 | `src/imitation/eval/roundrobin.py` | Bot round-robin, Bradley-Terry Elo | after |
-Tasks, dates, and per-deliverable checklists live in `docs/plan.md`. Shared interfaces (agree before coding modules 2, 7, 9):
-`generate_moves(model, decoding, positions) -> moves` and
-`implied_elo(positions, moves, cache) -> per-bin Elo`. Update this section if they change.
+## Code map
+| Piece | Code | Entry point |
+|---|---|---|
+| Allie test split, replication | `data/allie_test.py`, `decoding/generate.py:predict_game_moves` | `scripts/eval_movematch.py` |
+| Calibration positions | `data/calib_positions.py` | `scripts/make_calib_positions.py` |
+| Stockfish cache | `metric/stockfish.py`, `metric/winprob.py` | `scripts/precompute_stockfish.py` |
+| Implied Elo | `metric/implied_elo.py` | used by every eval script |
+| Decoding (Allie, Maia-2) | `decoding/generate.py`, `decoding/maia.py` | |
+| RQ1 + RQ3 eval | `decoding/sweep.py:run_global_sweep` | `scripts/eval_calibration.py` |
+| Global sweep (RQ2 first step) | `decoding/sweep.py` | `scripts/run_global_sweep.py` |
+| GRPO + LoRA (RQ3) | `train/reward.py`, `train/grpo.py` | `scripts/train_grpo.py` |
+| Figures and tables | | `scripts/make_figures.py` |
+| Not built yet | per-bin tau(k)/g(k) search (RQ2), `eval/roundrobin.py` (Bradley-Terry check) | |
+All paths under `src/imitation/`. Shared interfaces: every model wrapper has
+`legal_logits(positions, elo_shift) -> [(legal_moves, logits)]`;
+`generate_moves(model, decoding, positions) -> moves`;
+`implied_elo(positions, moves, cache, stat) -> per-bin Elo`. Update this section if they change.
 
-Data formats (proposed in PR #2, confirm before building modules 4, 5, 7):
+Data formats:
 - Positions: `$DATA_DIR/calib_{dev,test}.parquet`, one row per position with `position_id`
   (`{game_id}-{ply}`), `moves_uci` (space-separated history), `target_elo` (the **bin center**,
   e.g. 1500, not the player's rating), `human_move`, `time_control`, plus `game_id`, `split`,
   `ply`, `mover_elo`, `opponent_elo`, `clock_s`.
 - `$DATA_DIR` layout mirrors Hugging Face: `models/{ablations/small,medium}/best.pt`,
-  `data/lichess-2022-blitz-test/2022-test-annotated.jsonl`.
+  `models/maia2/blitz_model.pt`, `data/lichess-2022-blitz-test/2022-test-annotated.jsonl`;
+  GRPO outputs go to `checkpoints/<config name>/{lora.pt,log.csv}`.
 - Stockfish cache: `$DATA_DIR/sf_cache_v1.parquet` (`scripts/precompute_stockfish.py`,
   resumable), one row per legal move with `position_id`, `move_uci`, `cp` (mover's view after
   the move, capped at +/-1000), `loss` (Win% loss vs the best legal move), `cpl`.
@@ -154,8 +182,9 @@ Data formats (proposed in PR #2, confirm before building modules 4, 5, 7):
 - Keep code simple and readable; no speculative abstractions. Run `pytest` before opening a PR.
 
 ## Compute
-- Colab (each member has their own account) is the default for short jobs and sweeps.
-- Andrew's PC (RTX 5080 16GB, Ryzen 9800X3D, 32GB RAM) for long jobs: Stockfish precompute,
-  full GRPO runs. Coordinate use in the group chat. Blackwell (sm_120) needs torch built with
-  CUDA 12.8+.
-- Colab ships Python 3.12; Allie needs 3.11. Check this first if installs fail on Colab.
+- Andrew's Mac (Apple M5, 32GB, MPS): replication, the Stockfish cache, smoke runs. Models load
+  on MPS by default (`load_allie` picks CUDA, then MPS, then CPU).
+- Andrew's PC (RTX 5080 16GB, Ryzen 9800X3D, 32GB RAM): medium GRPO runs. Coordinate use in the
+  group chat. Blackwell (sm_120) needs torch built with CUDA 12.8+ (torch 2.8 from Maia-2 is fine).
+- Colab (each member has their own account) for short jobs and sweeps. Colab ships Python 3.12;
+  the bootstrap installs Allie with `--ignore-requires-python`.

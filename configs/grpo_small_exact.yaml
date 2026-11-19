@@ -1,0 +1,17 @@
+name: grpo-allie-small-exact
+seed: 0
+model_config: third_party/allie/pretrain_config/ablations/small.yaml
+checkpoint_relpath: models/ablations/small/best.pt
+cache_version: v1
+grpo:
+  group_size: 8
+  exact: true
+  beta: 0.05
+  reward_clip: 5.0
+  q_decay: 0.9
+  lora_rank: 16
+  lora_alpha: 32
+  lr: 1.0e-4
+  batch_size: 64
+  steps: 1000
+  eval_every: 100
