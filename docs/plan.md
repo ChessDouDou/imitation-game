@@ -28,7 +28,8 @@ Other conflicts: Thanksgiving Thu Nov 26, Quiz 6 Mon Nov 30.
 | Global temperature/top-p sweep (`scripts/run_global_sweep.py`) | Code done; needs the cache |
 | GRPO + LoRA (`train/`, `scripts/train_grpo.py`) | Code done; runs on real Allie-small on MPS (~2.5 s/step); needs the cache |
 | Figures (`scripts/make_figures.py`) | Done: calibration (+ blunder version), RQ2 calibration and chosen schedule, round-robin ratings, replication LaTeX table, main results LaTeX table (`results_table.tex`: calibration errors, move-match, ms/move per method, noise floor first); each output appears once its CSV exists |
-| RQ2 per-bin tau(k), g(k) search (`decoding/schedule.py`, `scripts/run_decoding_search.py`) | Code done: 9 temperatures x 13 shifts per bin on dev, chosen on expected loss, reported on test; smoke-tested (~2.5 min on 800 positions) |
+| RQ2 per-bin tau(k), g(k) search (`decoding/schedule.py`, `scripts/run_decoding_search.py`) | Code done: 9 temperatures x 13 shifts per bin on dev, chosen on expected loss, reported on test |
+| **RQ2 results, Allie-small** (`results/rq2_*_allie-small.csv`) | Done Nov 19 2:34am: test calibration error 58 (expected) / 62 (sampled) vs 178 (T=1) and 394 (greedy); top bin capped at about 2360 (ceiling). Medium and Maia-2 in week 2 |
 | Round-robin Bradley-Terry check (`eval/roundrobin.py`, `scripts/run_roundrobin.py`) | Code done: batched bot games from real test-game openings, both colors, Bradley-Terry ratings; smoke-tested (18 games, 48 s). No Stockfish needed |
 | Midway write-up | Not started |
 
