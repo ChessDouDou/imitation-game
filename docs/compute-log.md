@@ -12,4 +12,5 @@ For the compute thought-experiment in the midway and final reports.
 | 2026-11-18 | Andrew | Smoke RQ1, 3 models x greedy/sampling on 800 positions | Apple M5 (MPS) | about 1 min | directional only |
 | 2026-11-18 | Andrew | GRPO check, 10 steps on real Allie-small (800-position smoke cache) | Apple M5 (MPS) | 29 s | includes 3 evals on 90 positions |
 | 2026-11-18 | Andrew | GRPO smoke (2 steps) + RQ1/RQ3 eval smoke | Apple M5 (MPS) | about 1 min | scratch only |
-| 2026-11-18 | Andrew | Stockfish cache v1 (option B), 40k positions | Apple M5, 10 CPU workers | about 2.9 h (started 10:45pm) | MultiPV, 1e6 nodes per position |
+| 2026-11-18 | Andrew | Stockfish cache v1 (option B), 40k positions | Apple M5, 10 CPU workers | about 2.9 h (started 10:29pm) | MultiPV, 1e6 nodes per position |
+| 2026-11-18 | Andrew | Round-robin, 8 Allie-small bots (4 k x greedy/T=1), 560 games | Apple M5 (MPS) | 540 s | ran alongside the cache; mean 85 plies, 15% draws |
