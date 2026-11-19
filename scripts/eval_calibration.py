@@ -4,28 +4,13 @@ import os
 from pathlib import Path
 
 import pandas as pd
-import torch
-import yaml
 
-from imitation.decoding import load_allie, run_global_sweep, save_sweep_results
-from imitation.decoding.models import MODEL_NAMES, load_named_model
+from imitation.decoding import run_global_sweep, save_sweep_results
+from imitation.decoding.models import MODEL_NAMES, load_grpo_checkpoint, load_named_model, read_yaml
 from imitation.decoding.sweep import compute_calibration_error
 from imitation.metric.implied_elo import implied_elo
-from imitation.train.grpo import load_lora
 
 EXTRA_ELO_FNS = {"blunder": functools.partial(implied_elo, stat="blunder_rate")}
-
-
-def read_yaml(path: str) -> dict:
-    with open(path) as f:
-        return yaml.safe_load(f)
-
-
-def load_grpo_model(cfg: dict, data_dir: Path, device: str | None):
-    model = load_allie(cfg["model_config"], data_dir / cfg["checkpoint_relpath"], device=device)
-    state = torch.load(data_dir / "checkpoints" / cfg["name"] / "lora.pt", map_location="cpu")
-    load_lora(model, state, cfg["grpo"]["lora_rank"], cfg["grpo"]["lora_alpha"])
-    return model
 
 
 def human_row(positions: list[dict], cache: pd.DataFrame, split: str) -> dict:
@@ -57,7 +42,7 @@ def main() -> None:
 
     models = [(name, lambda name=name: load_named_model(name, data_dir, args.device)) for name in args.models]
     for cfg in map(read_yaml, args.grpo_configs):
-        models.append((cfg["name"], lambda cfg=cfg: load_grpo_model(cfg, data_dir, args.device)))
+        models.append((cfg["name"], lambda cfg=cfg: load_grpo_checkpoint(cfg, data_dir, args.device)))
 
     frames = [pd.DataFrame([human_row(positions, cache, args.split)])]
     for name, load in models:

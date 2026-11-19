@@ -28,7 +28,7 @@ Other conflicts: Thanksgiving Thu Nov 26, Quiz 6 Mon Nov 30.
 | GRPO + LoRA (`train/`, `scripts/train_grpo.py`) | Code done; runs on real Allie-small on MPS (~2.5 s/step); needs the cache |
 | Figures (`scripts/make_figures.py`) | Done: calibration figure (+ blunder version), replication LaTeX table |
 | RQ2 per-bin tau(k), g(k) search (`decoding/schedule.py`, `scripts/run_decoding_search.py`) | Code done: 9 temperatures x 13 shifts per bin on dev, chosen on expected loss, reported on test; smoke-tested (~2.5 min on 800 positions) |
-| Round-robin Bradley-Terry check | Not started (week 2) |
+| Round-robin Bradley-Terry check (`eval/roundrobin.py`, `scripts/run_roundrobin.py`) | Code done: batched bot games from real test-game openings, both colors, Bradley-Terry ratings; smoke-tested (18 games, 48 s). No Stockfish needed |
 | Midway write-up | Not started |
 
 ## Decisions log
@@ -55,6 +55,7 @@ python scripts/run_decoding_search.py --model allie-small         # RQ2 -> resul
 python scripts/train_grpo.py --config configs/grpo_small.yaml      # sampled G=8
 python scripts/train_grpo.py --config configs/grpo_small_exact.yaml  # exact ablation
 python scripts/eval_calibration.py --models --grpo_configs configs/grpo_small.yaml configs/grpo_small_exact.yaml --output results/rq3_calibration.csv
+python scripts/run_roundrobin.py --config configs/roundrobin.yaml  # 8 bots, 560 games -> results/roundrobin-allie-small_*.csv
 python scripts/make_figures.py                                     # results/figures/
 ```
 | When | Work |

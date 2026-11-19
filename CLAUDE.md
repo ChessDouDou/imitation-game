@@ -121,7 +121,10 @@ No grace days on project work. Late: 1-5 days = 90/75/55/30/0%.
   infinity limit). Trains on balanced dev positions, split 80/20 by game into train and
   validation; keeps the LoRA weights with the lowest validation KL(q_k || p_k). Test is untouched.
 - **Independent check:** the reward and the metric share the Stockfish cache, so GRPO could game
-  the metric. Bot round-robin games with Bradley-Terry Elo check strength independently.
+  the metric. Bot round-robin games with Bradley-Terry Elo check strength independently: bots
+  play each other from openings taken from test games (both colors), games end by the rules or
+  as a draw at 300 plies, no Stockfish involved. Ratings are relative (anchored to the mean
+  target k), so compare spacing and order across bots, not absolute level.
 - **Terms (use these everywhere):** target rating k, implied Elo, calibration error, move-match
   (top-1), search-free.
 
@@ -136,10 +139,10 @@ No grace days on project work. Late: 1-5 days = 90/75/55/30/0%.
 | RQ1 + RQ3 eval | `decoding/sweep.py:run_global_sweep` | `scripts/eval_calibration.py` |
 | Global sweep (RQ2 first step) | `decoding/sweep.py` | `scripts/run_global_sweep.py` |
 | Per-bin tau(k), g(k) search (RQ2) | `decoding/schedule.py` | `scripts/run_decoding_search.py` |
-| Load a model by name | `decoding/models.py` | |
+| Load a model by name or a GRPO checkpoint | `decoding/models.py` | |
+| Bot round-robin, Bradley-Terry (independent check) | `eval/roundrobin.py` | `scripts/run_roundrobin.py` (bots in `configs/roundrobin.yaml`) |
 | GRPO + LoRA (RQ3) | `train/reward.py`, `train/grpo.py` | `scripts/train_grpo.py` |
 | Figures and tables | | `scripts/make_figures.py` |
-| Not built yet | `eval/roundrobin.py` (Bradley-Terry check) | |
 All paths under `src/imitation/`. Shared interfaces: every model wrapper has
 `legal_logits(positions, elo_shift) -> [(legal_moves, logits)]`;
 `generate_moves(model, decoding, positions) -> moves`;
