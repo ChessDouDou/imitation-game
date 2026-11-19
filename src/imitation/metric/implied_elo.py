@@ -30,28 +30,16 @@ def bin_stats(positions: Sequence[Mapping[str, Any]], losses: np.ndarray, stat: 
     return out
 
 
-def fit_elo_map(human: Mapping[int, float]) -> tuple[np.ndarray, np.ndarray]:
-    blocks: list[list[float]] = []
-    for k in sorted(human):
-        blocks.append([human[k], float(k), 1.0])
-        while len(blocks) > 1 and blocks[-1][0] / blocks[-1][2] >= blocks[-2][0] / blocks[-2][2]:
-            s, e, n = blocks.pop()
-            blocks[-1][0] += s
-            blocks[-1][1] += e
-            blocks[-1][2] += n
-    if len(blocks) < 2:
+def fit_elo_map(human: Mapping[int, float]) -> tuple[float, float]:
+    elos = np.array(sorted(human), dtype=float)
+    stats = np.array([human[k] for k in sorted(human)])
+    dx = stats - stats.mean()
+    if not np.any(dx):
+        raise ValueError("human statistic is identical across bins")
+    slope = float(dx @ (elos - elos.mean()) / (dx @ dx))
+    if slope >= 0:
         raise ValueError("human statistic does not decrease with rating")
-    stat = np.array([b[0] / b[2] for b in blocks])[::-1]
-    elo = np.array([b[1] / b[2] for b in blocks])[::-1]
-    return stat, elo
-
-
-def stat_to_elo(x: float, stat: np.ndarray, elo: np.ndarray) -> float:
-    if stat[0] <= x <= stat[-1]:
-        return float(np.interp(x, stat, elo))
-    i = 0 if x < stat[0] else len(stat) - 2
-    slope = (elo[i + 1] - elo[i]) / (stat[i + 1] - stat[i])
-    return float(elo[i] + slope * (x - stat[i]))
+    return slope, float(elos.mean() - slope * stats.mean())
 
 
 def implied_elo(
@@ -61,6 +49,6 @@ def implied_elo(
     stat: Stat = "mean_loss",
 ) -> dict[int, float]:
     human_losses = lookup_losses(positions, [p["human_move"] for p in positions], cache)
-    curve = fit_elo_map(bin_stats(positions, human_losses, stat))
+    slope, intercept = fit_elo_map(bin_stats(positions, human_losses, stat))
     model = bin_stats(positions, lookup_losses(positions, moves, cache), stat)
-    return {k: stat_to_elo(v, *curve) for k, v in model.items()}
+    return {k: intercept + slope * v for k, v in model.items()}
