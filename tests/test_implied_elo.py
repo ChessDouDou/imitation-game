@@ -1,7 +1,15 @@
+import numpy as np
 import pandas as pd
 import pytest
 
-from imitation.metric.implied_elo import balanced_positions, bin_stats, fit_elo_map, implied_elo, lookup_losses
+from imitation.metric.implied_elo import (
+    balanced_positions,
+    bin_stats,
+    fit_elo_map,
+    implied_elo,
+    implied_elo_quantile,
+    lookup_losses,
+)
 
 LOSSES = {"best": 0.0, "ok": 4.0, "bad": 30.0}
 CPS = {"best": 50, "ok": -20, "bad": -400}
@@ -68,6 +76,47 @@ def test_stronger_and_weaker_play_read_outside_the_bins() -> None:
     bad = implied_elo(positions, ["bad"] * len(positions), cache)
     assert all(v > 1500 for v in best.values())
     assert all(v < 1100 for v in bad.values())
+
+
+def test_bootstrap_interval_brackets_the_estimate() -> None:
+    positions, cache = separated_bins(100)
+    moves = ["m"] * len(positions)
+    point = implied_elo(positions, moves, cache)
+    lo = implied_elo_quantile(positions, moves, cache, q=0.025)
+    hi = implied_elo_quantile(positions, moves, cache, q=0.975)
+    for k in point:
+        assert lo[k] < point[k] < hi[k]
+    assert implied_elo_quantile(positions, moves, cache, q=0.025) == lo
+
+
+def separated_bins(n_per_bin: int, seed: int = 0) -> tuple[list[dict], pd.DataFrame]:
+    rng = np.random.default_rng(seed)
+    means = {1100: 10.0, 1300: 6.0, 1500: 2.0}
+    positions, rows = [], []
+    for k, mean in means.items():
+        for i in range(n_per_bin):
+            pid = f"{k}-{i}"
+            positions.append({"position_id": pid, "target_elo": k, "human_move": "h"})
+            rows.append({"position_id": pid, "move_uci": "h", "loss": max(0.0, rng.normal(mean, 1.0)), "cp": 0})
+            rows.append({"position_id": pid, "move_uci": "m", "loss": max(0.0, rng.normal(5.0, 2.0)), "cp": 0})
+    return positions, pd.DataFrame(rows)
+
+
+def test_bootstrap_interval_is_undefined_when_the_human_line_is_unstable() -> None:
+    positions, cache = make_data()
+    moves = ["ok"] * len(positions)
+    assert all(np.isnan(v) for v in implied_elo_quantile(positions, moves, cache, 0.975).values())
+
+
+def test_bootstrap_interval_shrinks_with_more_positions() -> None:
+    widths = []
+    for n in (20, 200):
+        positions, cache = separated_bins(n)
+        moves = ["m"] * len(positions)
+        lo = implied_elo_quantile(positions, moves, cache, 0.025)
+        hi = implied_elo_quantile(positions, moves, cache, 0.975)
+        widths.append({k: hi[k] - lo[k] for k in lo})
+    assert all(widths[1][k] < 0.5 * widths[0][k] for k in widths[0])
 
 
 def test_missing_cache_entry_raises() -> None:
