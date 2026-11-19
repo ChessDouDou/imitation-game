@@ -22,3 +22,4 @@ For the compute thought-experiment in the midway and final reports.
 | 2026-11-19 | Andrew | RQ3: 2 GRPO checkpoints x greedy/T=1 on 20k test positions | Apple M5 (MPS) | 16 min (4:26 to 4:42am) | |
 | 2026-11-19 | Andrew | RQ1 rerun with bootstrap intervals | Apple M5 (MPS) | 28 min (4:43 to 5:11am) | 200 bootstrap draws per row |
 | 2026-11-19 | Andrew | RQ3 rerun with bootstrap intervals, final figures | Apple M5 (MPS) | 16 min (5:11 to 5:27am) | |
+| 2026-11-19 | Andrew | Delta GPU check: tests + 500-game move-match | NCSA Delta, 1x A40 | 45 s | 34,659 positions in 4 s on CUDA |
