@@ -101,7 +101,10 @@ No grace days on project work. Late: 1-5 days = 90/75/55/30/0%.
   (`blunder_*` columns). **Calibration error** = mean over bins of |implied Elo - k|. The
   `human` row (humans' own moves through the same line) is the noise floor; report it with
   every result.
-- **Decoding:** per bin, grid-search tau in [0.3, 2.0] and g(k) in k +/- 600 on dev; report test.
+- **Decoding (RQ2):** per bin, grid-search tau in {0 (greedy), 0.3, ..., 2.0} and g(k) in k +/- 600
+  (step 100) on dev; choose the config with the smallest |implied Elo - k| using **expected** loss
+  under the policy (exact over legal moves via the cache, no sampling noise), ties broken by
+  move-match; report test with both expected and sampled estimates.
 - **GRPO reward:** humans at k mostly play good moves and occasionally blunder, so match the
   *distribution* p_k(loss), not its mean. Reward r(m) = log p_k(loss(m)) - log q_k(loss(m)),
   where q_k is the model's own loss histogram at k from its samples (maximizing E[r] minimizes
@@ -132,9 +135,11 @@ No grace days on project work. Late: 1-5 days = 90/75/55/30/0%.
 | Decoding (Allie, Maia-2) | `decoding/generate.py`, `decoding/maia.py` | |
 | RQ1 + RQ3 eval | `decoding/sweep.py:run_global_sweep` | `scripts/eval_calibration.py` |
 | Global sweep (RQ2 first step) | `decoding/sweep.py` | `scripts/run_global_sweep.py` |
+| Per-bin tau(k), g(k) search (RQ2) | `decoding/schedule.py` | `scripts/run_decoding_search.py` |
+| Load a model by name | `decoding/models.py` | |
 | GRPO + LoRA (RQ3) | `train/reward.py`, `train/grpo.py` | `scripts/train_grpo.py` |
 | Figures and tables | | `scripts/make_figures.py` |
-| Not built yet | per-bin tau(k)/g(k) search (RQ2), `eval/roundrobin.py` (Bradley-Terry check) | |
+| Not built yet | `eval/roundrobin.py` (Bradley-Terry check) | |
 All paths under `src/imitation/`. Shared interfaces: every model wrapper has
 `legal_logits(positions, elo_shift) -> [(legal_moves, logits)]`;
 `generate_moves(model, decoding, positions) -> moves`;

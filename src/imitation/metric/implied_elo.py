@@ -50,16 +50,22 @@ def fit_elo_map(human: Mapping[int, float]) -> tuple[float, float]:
     return slope, float(elos.mean() - slope * stats.mean())
 
 
+def human_line(positions: Sequence[Mapping[str, Any]], cache: pd.DataFrame, stat: Stat = "mean_loss") -> tuple[float, float]:
+    keep = balanced_positions(positions, cache)
+    kept = [p for p, k in zip(positions, keep) if k]
+    losses = lookup_losses(kept, [p["human_move"] for p in kept], cache)
+    return fit_elo_map(bin_stats(kept, losses, stat))
+
+
 def implied_elo(
     positions: Sequence[Mapping[str, Any]],
     moves: Sequence[str],
     cache: pd.DataFrame,
     stat: Stat = "mean_loss",
 ) -> dict[int, float]:
+    slope, intercept = human_line(positions, cache, stat)
     keep = balanced_positions(positions, cache)
     positions = [p for p, k in zip(positions, keep) if k]
     moves = [m for m, k in zip(moves, keep) if k]
-    human_losses = lookup_losses(positions, [p["human_move"] for p in positions], cache)
-    slope, intercept = fit_elo_map(bin_stats(positions, human_losses, stat))
     model = bin_stats(positions, lookup_losses(positions, moves, cache), stat)
     return {k: intercept + slope * v for k, v in model.items()}
