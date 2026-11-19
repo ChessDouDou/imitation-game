@@ -25,7 +25,7 @@ Other conflicts: Thanksgiving Thu Nov 26, Quiz 6 Mon Nov 30.
 | Allie + Maia-2 decoding (`decoding/`) | Done; Maia-2 matches its own inference to 1e-4 |
 | RQ1/RQ3 eval (`scripts/eval_calibration.py`) | Done: human noise-floor row, blunder columns, `--grpo_configs` for LoRA checkpoints |
 | **RQ1 results** (`results/rq1_calibration.csv`) | Done Nov 19 1:44am on test (20k positions): calibration error greedy 394/423/483, T=1 178/153/227 (Allie-small/medium/Maia-2), noise floor 65. No bootstrap intervals yet (overnight code predates them); rerun RQ1 for intervals |
-| Global temperature/top-p sweep (`scripts/run_global_sweep.py`) | Code done; needs the cache |
+| Global temperature/top-p sweep (`scripts/run_global_sweep.py`) | Done Nov 19 3:21am on dev (`results/global_sweep_dev.csv`): best single setting T=0.9, calibration error 172; top-p worse; per-bin schedule (RQ2) is about 3x better |
 | GRPO + LoRA (`train/`, `scripts/train_grpo.py`) | Code done; runs on real Allie-small on MPS (~2.5 s/step); needs the cache |
 | Figures (`scripts/make_figures.py`) | Done: calibration (+ blunder version), RQ2 calibration and chosen schedule, round-robin ratings, replication LaTeX table, main results LaTeX table (`results_table.tex`: calibration errors, move-match, ms/move per method, noise floor first); each output appears once its CSV exists |
 | RQ2 per-bin tau(k), g(k) search (`decoding/schedule.py`, `scripts/run_decoding_search.py`) | Code done: 9 temperatures x 13 shifts per bin on dev, chosen on expected loss, reported on test |
