@@ -23,3 +23,8 @@ For the compute thought-experiment in the midway and final reports.
 | 2026-11-19 | Andrew | RQ1 rerun with bootstrap intervals | Apple M5 (MPS) | 28 min (4:43 to 5:11am) | 200 bootstrap draws per row |
 | 2026-11-19 | Andrew | RQ3 rerun with bootstrap intervals, final figures | Apple M5 (MPS) | 16 min (5:11 to 5:27am) | |
 | 2026-11-19 | Andrew | Delta GPU check: tests + 500-game move-match | NCSA Delta, 1x A40 | 45 s | 34,659 positions in 4 s on CUDA |
+| 2026-11-19 | Andrew | GRPO Allie-medium, 1000 steps, batch 32 | NCSA Delta, 1x A40 | 10 min (580 s training) | job 24207705 |
+| 2026-11-19 | Andrew | RQ3 eval of GRPO medium (greedy, T=1) | NCSA Delta, 1x A40 | 5 min | job 24207708 |
+| 2026-11-19 | Andrew | RQ2 search, Allie-medium | NCSA Delta, 1x A40 | 28 min | job 24207711 |
+| 2026-11-19 | Andrew | RQ2 search, Maia-2 | NCSA Delta, 1x A40 | 6 min | job 24207712 |
+| 2026-11-19 | Andrew | RQ2 search on GRPO-exact small | NCSA Delta, 1x A40 | 15 min | job 24207775 |
