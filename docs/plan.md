@@ -1,6 +1,6 @@
 # Project plan (Nov 13 to Dec 10)
 
-What needs to be done and when. Ownership is not decided yet. Last updated Wed Nov 18.
+What needs to be done and when. Ownership is not decided yet. Last updated Thu Nov 19.
 
 ## Milestones
 | Date | Deliverable | Weight |
@@ -33,6 +33,27 @@ Other conflicts: Thanksgiving Thu Nov 26, Quiz 6 Mon Nov 30.
 | **RQ2 results, Allie-small** (`results/rq2_*_allie-small.csv`) | Done Nov 19 2:34am: test calibration error 58 (expected) / 62 (sampled) vs 178 (T=1) and 394 (greedy); top bin capped at about 2360 (ceiling). Medium and Maia-2 in week 2 |
 | Round-robin Bradley-Terry check (`eval/roundrobin.py`, `scripts/run_roundrobin.py`) | Code done: batched bot games from real test-game openings, both colors, Bradley-Terry ratings; smoke-tested (18 games, 48 s). No Stockfish needed |
 | Midway write-up | Not started |
+
+## Results still to commit (owner: Andrew, by Thu Nov 19)
+The overnight pipeline wrote these on Andrew's Mac. Committed one PR per result as each landed
+(#24, #27, #29, #30, #31) instead of one combined PR.
+- [x] Check `$DATA_DIR/logs/pipeline.log` for FAILED steps: none failed (all 7 steps done by 4:42am)
+- [x] Rerun RQ1 for bootstrap intervals, then `scripts/make_figures.py` (#31; RQ3 rerun too)
+- [x] Global sweep: `results/global_sweep_dev.csv` (#29)
+- [x] RQ3, both GRPO checkpoints: `results/rq3_calibration.csv` (#30, intervals in #31)
+- [x] Figures and tables: `results/figures/` (#31)
+- [x] Both GRPO logs: `results/grpo-allie-small_log.csv`, `results/grpo-allie-small-exact_log.csv` (#30)
+- [x] Compute-log rows for each run
+- [ ] Upload `imitation-game-data` to the shared Drive (the folder is empty, so nobody else can
+  run anything)
+
+Review checks:
+- GRPO `human_kl` falls (0.0150 to 0.0093 sampled, 0.0088 exact) and `ref_kl` stays small but
+  noisy (0.02 to 0.11 nats). Sampled G=8 converges slower than exact but is stable.
+- RQ3 vs T=1 (178) and the RQ2 schedule (58): GRPO T=1 is 154 (G=8) / 130 (exact); move-match
+  43.9% / 43.6% vs 41.9%. RQ2 is still best overall.
+- Every results CSV has `git_commit` and `hardware`; all have `seed` except the two move-match
+  replication files, which use greedy argmax only (no randomness).
 
 ## Decisions log
 | Date | Decision | Why |
