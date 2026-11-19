@@ -26,7 +26,7 @@ Other conflicts: Thanksgiving Thu Nov 26, Quiz 6 Mon Nov 30.
 | RQ1/RQ3 eval (`scripts/eval_calibration.py`) | Done: human noise-floor row, blunder columns, `--grpo_configs` for LoRA checkpoints; smoke-tested |
 | Global temperature/top-p sweep (`scripts/run_global_sweep.py`) | Code done; needs the cache |
 | GRPO + LoRA (`train/`, `scripts/train_grpo.py`) | Code done; runs on real Allie-small on MPS (~2.5 s/step); needs the cache |
-| Figures (`scripts/make_figures.py`) | Done: calibration figure (+ blunder version), replication LaTeX table |
+| Figures (`scripts/make_figures.py`) | Done: calibration (+ blunder version), RQ2 calibration and chosen schedule, round-robin ratings, replication LaTeX table; each figure appears once its CSV exists |
 | RQ2 per-bin tau(k), g(k) search (`decoding/schedule.py`, `scripts/run_decoding_search.py`) | Code done: 9 temperatures x 13 shifts per bin on dev, chosen on expected loss, reported on test; smoke-tested (~2.5 min on 800 positions) |
 | Round-robin Bradley-Terry check (`eval/roundrobin.py`, `scripts/run_roundrobin.py`) | Code done: batched bot games from real test-game openings, both colors, Bradley-Terry ratings; smoke-tested (18 games, 48 s). No Stockfish needed |
 | Midway write-up | Not started |

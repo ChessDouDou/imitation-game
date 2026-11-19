@@ -61,9 +61,20 @@ def main() -> None:
     games = pd.DataFrame(play_games(pairings, batch_size=cfg["batch_size"], seed=cfg["seed"], max_plies=cfg["max_plies"]))
     wall_time_s = time.perf_counter() - t0
 
-    ks = {b.name: b.k for b in bots}
-    ratings = bradley_terry(games.to_dict(orient="records"), anchor_mean=float(np.mean(list(ks.values()))))
-    table = pd.DataFrame([{"bot": n, "k": ks[n], "rating": r} for n, r in ratings.items()]).sort_values(["k", "bot"])
+    by_name = {b.name: b for b in bots}
+    ratings = bradley_terry(games.to_dict(orient="records"), anchor_mean=float(np.mean([b.k for b in bots])))
+    table = pd.DataFrame(
+        [
+            {
+                "bot": n,
+                "k": by_name[n].k,
+                "temperature": 0.0 if by_name[n].decoding.strategy == "greedy" else by_name[n].decoding.temperature,
+                "shift": by_name[n].decoding.elo_shift,
+                "rating": r,
+            }
+            for n, r in ratings.items()
+        ]
+    ).sort_values(["k", "bot"])
     meta = {"config": cfg["name"], "seed": cfg["seed"], "git_commit": _git_commit(), "hardware": _hardware_label(bots[0].model.device)}
 
     out_dir = Path(args.out_dir)

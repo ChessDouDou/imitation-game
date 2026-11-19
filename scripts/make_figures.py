@@ -16,6 +16,7 @@ AXIS = "#c3c2b7"
 STYLES = {
     "greedy": {"color": "#2a78d6", "marker": "o", "label": "greedy"},
     "temperature": {"color": "#eb6834", "marker": "s", "label": "sampling (T=1)"},
+    "schedule": {"color": "#1baf7a", "marker": "^", "label": "per-bin tau(k), g(k)"},
 }
 PAPER_MOVE_MATCH = {"allie-medium": 55.7}
 
@@ -36,41 +37,107 @@ def style_axes(ax) -> None:
     ax.tick_params(colors=MUTED, labelcolor=INK_2, labelsize=8)
 
 
-def calibration_figure(df: pd.DataFrame, out: Path, prefix: str = "") -> None:
-    cols = elo_columns(df, prefix)
-    ks = [k for k, _ in cols]
-    human = df[df["config"] == "human"]
-    configs = [c for c in df["config"].unique() if c != "human"]
-
-    fig, axes = plt.subplots(1, len(configs), figsize=(3.2 * len(configs), 3.2), sharey=True, squeeze=False)
+def new_figure(n_panels: int, sharey: bool = True):
+    fig, axes = plt.subplots(1, n_panels, figsize=(3.2 * n_panels, 3.2), sharey=sharey, squeeze=False)
     fig.patch.set_facecolor(SURFACE)
-    for ax, config in zip(axes[0], configs):
+    for ax in axes[0]:
         style_axes(ax)
-        ax.plot(ks, ks, color=AXIS, linewidth=1, linestyle=":", label="target (implied = k)")
-        if not human.empty:
-            ax.plot(ks, [human.iloc[0][c] for _, c in cols], color=MUTED, linewidth=2, label="humans (noise floor)")
-        for _, row in df[df["config"] == config].iterrows():
-            style = STYLES[row["strategy"]]
-            ax.plot(
-                ks,
-                [row[c] for _, c in cols],
-                color=style["color"],
-                marker=style["marker"],
-                markersize=5,
-                linewidth=2,
-                markeredgecolor=SURFACE,
-                label=style["label"],
-            )
-        ax.set_xticks(ks[::2])
-        ax.set_title(config, color=INK, fontsize=10)
-        ax.set_xlabel("target rating k", color=INK_2, fontsize=9)
-    axes[0][0].set_ylabel("implied Elo", color=INK_2, fontsize=9)
-    handles, labels = axes[0][0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=len(labels), frameon=False, fontsize=8, labelcolor=INK_2)
-    fig.tight_layout(rect=(0, 0.08, 1, 1))
+    return fig, axes[0]
+
+
+def plot_series(ax, ks, values, style: dict) -> None:
+    ax.plot(
+        ks, values, color=style["color"], marker=style["marker"], markersize=5, linewidth=2,
+        markeredgecolor=SURFACE, label=style["label"],
+    )
+
+
+def plot_reference(ax, ks, human: pd.Series | None, cols) -> None:
+    ax.plot(ks, ks, color=AXIS, linewidth=1, linestyle=":", label="target (implied = k)")
+    if human is not None:
+        ax.plot(ks, [human[c] for _, c in cols], color=MUTED, linewidth=2, label="humans (noise floor)")
+
+
+def label_panel(ax, title: str, ks, ylabel: str | None = None) -> None:
+    ax.set_xticks(list(ks) if len(ks) <= 5 else list(ks)[::2])
+    ax.set_title(title, color=INK, fontsize=10)
+    ax.set_xlabel("target rating k", color=INK_2, fontsize=9)
+    if ylabel:
+        ax.set_ylabel(ylabel, color=INK_2, fontsize=9)
+
+
+def save(fig, axes, out: Path) -> None:
+    handles, labels = {}, []
+    for ax in axes:
+        for h, label in zip(*ax.get_legend_handles_labels()):
+            handles.setdefault(label, h)
+    labels = list(handles)
+    ncol = len(labels) if len(axes) > 1 else 2
+    rows = -(-len(labels) // ncol)
+    fig.legend([handles[l] for l in labels], labels, loc="lower center", ncol=ncol, frameon=False, fontsize=8, labelcolor=INK_2)
+    fig.tight_layout(rect=(0, 0.07 * rows, 1, 1))
     fig.savefig(out, facecolor=SURFACE)
     fig.savefig(out.with_suffix(".png"), dpi=200, facecolor=SURFACE)
     plt.close(fig)
+
+
+def human_row(df: pd.DataFrame) -> pd.Series | None:
+    human = df[df["config"] == "human"]
+    return None if human.empty else human.iloc[0]
+
+
+def calibration_figure(df: pd.DataFrame, out: Path, prefix: str = "") -> None:
+    cols = elo_columns(df, prefix)
+    ks = [k for k, _ in cols]
+    configs = [c for c in df["config"].unique() if c != "human"]
+    fig, axes = new_figure(len(configs))
+    for ax, config in zip(axes, configs):
+        plot_reference(ax, ks, human_row(df), cols)
+        for _, row in df[df["config"] == config].iterrows():
+            plot_series(ax, ks, [row[c] for _, c in cols], STYLES[row["strategy"]])
+        label_panel(ax, config, ks, "implied Elo" if ax is axes[0] else None)
+    save(fig, axes, out)
+
+
+def rq2_figure(rq1: pd.DataFrame, rq2: dict[str, pd.DataFrame], out: Path) -> None:
+    cols = elo_columns(rq1)
+    ks = [k for k, _ in cols]
+    fig, axes = new_figure(len(rq2))
+    for ax, (model, sched) in zip(axes, rq2.items()):
+        plot_reference(ax, ks, human_row(rq1), cols)
+        for _, row in rq1[rq1["config"] == model].iterrows():
+            plot_series(ax, ks, [row[c] for _, c in cols], STYLES[row["strategy"]])
+        sched = sched.sort_values("k")
+        plot_series(ax, sched["k"], sched["implied_elo_sampled"], STYLES["schedule"])
+        label_panel(ax, model, ks, "implied Elo (test)" if ax is axes[0] else None)
+    save(fig, axes, out)
+
+
+def schedule_figure(rq2: dict[str, pd.DataFrame], out: Path) -> None:
+    fig, axes = new_figure(2, sharey=False)
+    styles = list(STYLES.values())
+    for (model, sched), style in zip(rq2.items(), styles):
+        sched = sched.sort_values("k")
+        for ax, col in zip(axes, ("tau", "shift")):
+            plot_series(ax, sched["k"], sched[col], {**style, "label": model})
+    ks = sorted(next(iter(rq2.values()))["k"])
+    label_panel(axes[0], "chosen temperature tau(k)", ks, "tau (0 = greedy)")
+    label_panel(axes[1], "chosen Elo shift g(k)", ks, "shift (Elo)")
+    axes[1].axhline(0, color=AXIS, linewidth=1)
+    save(fig, axes, out)
+
+
+def roundrobin_figure(ratings: pd.DataFrame, out: Path) -> None:
+    fig, axes = new_figure(1)
+    ax = axes[0]
+    ks = sorted(ratings["k"].unique())
+    ax.plot(ks, ks, color=AXIS, linewidth=1, linestyle=":", label="target (rating = k)")
+    for tau, group in ratings.groupby("temperature"):
+        style = STYLES["greedy"] if tau == 0 else STYLES["temperature"] if tau == 1 else STYLES["schedule"]
+        group = group.sort_values("k")
+        plot_series(ax, group["k"], group["rating"], {**style, "label": style["label"] if tau in (0, 1) else f"T={tau}"})
+    label_panel(ax, "bot round-robin (Bradley-Terry)", ks, "relative rating")
+    save(fig, axes, out)
 
 
 def replication_table(results: Path, out: Path) -> None:
@@ -98,12 +165,25 @@ def main() -> None:
     replication_table(Path(args.results), out_dir / "replication_table.tex")
     print(f"wrote {out_dir / 'replication_table.tex'}")
 
+    results = Path(args.results)
     calib = Path(args.calibration_csv)
-    if calib.exists():
-        df = pd.read_csv(calib)
-        calibration_figure(df, out_dir / "calibration.pdf")
-        calibration_figure(df, out_dir / "calibration_blunder.pdf", prefix="blunder_")
+    rq1 = pd.read_csv(calib) if calib.exists() else None
+    if rq1 is not None:
+        calibration_figure(rq1, out_dir / "calibration.pdf")
+        calibration_figure(rq1, out_dir / "calibration_blunder.pdf", prefix="blunder_")
         print(f"wrote {out_dir / 'calibration.pdf'} and calibration_blunder.pdf")
+
+    rq2 = {p.stem.removeprefix("rq2_test_"): pd.read_csv(p) for p in sorted(results.glob("rq2_test_*.csv"))}
+    if rq2:
+        schedule_figure(rq2, out_dir / "rq2_schedule.pdf")
+        print(f"wrote {out_dir / 'rq2_schedule.pdf'}")
+        if rq1 is not None:
+            rq2_figure(rq1, rq2, out_dir / "rq2_calibration.pdf")
+            print(f"wrote {out_dir / 'rq2_calibration.pdf'}")
+
+    for path in sorted(results.glob("*_ratings.csv")):
+        roundrobin_figure(pd.read_csv(path), out_dir / f"{path.stem}.pdf")
+        print(f"wrote {out_dir / path.stem}.pdf")
 
 
 if __name__ == "__main__":
