@@ -20,3 +20,5 @@ For the compute thought-experiment in the midway and final reports.
 | 2026-11-19 | Andrew | GRPO Allie-small, sampled G=8, 1000 steps, batch 64 | Apple M5 (MPS) | 1953 s (33 min) | 11 evals on 2210 val positions included |
 | 2026-11-19 | Andrew | GRPO Allie-small, exact, 1000 steps, batch 64 | Apple M5 (MPS) | 1940 s (32 min) | same setup |
 | 2026-11-19 | Andrew | RQ3: 2 GRPO checkpoints x greedy/T=1 on 20k test positions | Apple M5 (MPS) | 16 min (4:26 to 4:42am) | |
+| 2026-11-19 | Andrew | RQ1 rerun with bootstrap intervals | Apple M5 (MPS) | 28 min (4:43 to 5:11am) | 200 bootstrap draws per row |
+| 2026-11-19 | Andrew | RQ3 rerun with bootstrap intervals, final figures | Apple M5 (MPS) | 16 min (5:11 to 5:27am) | |
