@@ -82,6 +82,13 @@ No grace days on project work. Late: 1-5 days = 90/75/55/30/0%.
   log p_k(loss) alone makes nearly every move perfect.
   Group size G = 8, KL to the reference policy (beta about 0.05), LoRA rank 16 on attention +
   MLP. Develop on Allie-small (124M), final runs on medium (355M).
+- **GRPO details** (`src/imitation/train/`): loss buckets with lower edges 0, 1, 2, 5, 10, 20,
+  40 Win%; p_k and q_k are mixed with 1% uniform. q_k is a running average of the policy's exact
+  bucket mass (the cache has every legal move), not a sample histogram. Policy = softmax over
+  legal moves at temperature 1. One gradient step per batch, advantages normalized within the
+  group. `exact: true` replaces the G samples with the full sum over legal moves (the G to
+  infinity limit). Trains on balanced dev positions, split 80/20 by game into train and
+  validation; keeps the LoRA weights with the lowest validation KL(q_k || p_k). Test is untouched.
 - **Independent check:** the reward and the metric share the Stockfish cache, so GRPO could game
   the metric. Bot round-robin games with Bradley-Terry Elo check strength independently.
 - **Terms (use these everywhere):** target rating k, implied Elo, calibration error, move-match
