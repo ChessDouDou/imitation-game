@@ -1,36 +1,17 @@
 from collections import defaultdict
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
-import subprocess
 import time
 
 import pandas as pd
-import torch
 
 from imitation.decoding.generate import AllieModel, DecodingConfig, timed_generate_moves
+from imitation.runinfo import git_commit, hardware_label
 
 ImpliedEloFn = Callable[
     [Sequence[Mapping[str, Any]], Sequence[str], Any],
     dict[int, float],
 ]
-
-
-def _git_commit() -> str:
-    try:
-        out = subprocess.check_output(
-            ["git", "rev-parse", "--short", "HEAD"],
-            stderr=subprocess.DEVNULL,
-            text=True,
-        )
-        return out.strip()
-    except Exception:
-        return "unknown"
-
-
-def _hardware_label(device: torch.device) -> str:
-    if device.type == "cuda":
-        return torch.cuda.get_device_name(device)
-    return device.type
 
 
 def compute_move_match(
@@ -91,8 +72,8 @@ def run_global_sweep(
         top_ps=top_ps,
         include_greedy=include_greedy,
     )
-    commit = _git_commit()
-    hardware = _hardware_label(model.device)
+    commit = git_commit()
+    hardware = hardware_label(model.device)
     rows: list[dict[str, Any]] = []
 
     timed_generate_moves(model, configs[0], positions[:batch_size], batch_size=batch_size, seed=seed)

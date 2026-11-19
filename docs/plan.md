@@ -93,6 +93,10 @@ Maia-2 conditions identically for all ratings >= 2000; Maia-2 replication droppe
 - [ ] One Phigrade group submission, all 3 members added
 
 ## Week 2: methods (Nov 21-27)
+Ready to run once the midway results are in: `configs/grpo_medium.yaml` (on the PC; batch 32
+for 16GB), `scripts/run_decoding_search.py --model allie-medium` and `--model maia2-blitz`, and
+`configs/roundrobin_methods.yaml` (greedy vs T=1 vs RQ2 schedule vs GRPO bots at k = 1100, 1700,
+2300; needs `results/rq2_test_allie-small.csv` and the GRPO checkpoint).
 | Work | Done when |
 |---|---|
 | Fit tau(k) and g(k) per bin on dev, evaluate on test (RQ2) | RQ2 table filled |

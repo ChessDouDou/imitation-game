@@ -10,7 +10,7 @@ import pandas as pd
 
 from imitation.decoding import DecodingConfig
 from imitation.decoding.models import load_grpo_checkpoint, load_named_model, read_yaml
-from imitation.decoding.sweep import _git_commit, _hardware_label
+from imitation.runinfo import git_commit, hardware_label
 from imitation.eval.roundrobin import Bot, bradley_terry, play_games, round_robin_pairings
 
 
@@ -32,7 +32,11 @@ def build_bots(specs: list[dict], data_dir: Path, device: str | None) -> list[Bo
                 if "grpo_config" in spec
                 else load_named_model(key, data_dir, device)
             )
-        tau, shift = float(spec["temperature"]), int(spec.get("shift", 0))
+        if "schedule" in spec:
+            row = pd.read_csv(spec["schedule"]).set_index("k").loc[int(spec["k"])]
+            tau, shift = float(row["tau"]), int(row["shift"])
+        else:
+            tau, shift = float(spec["temperature"]), int(spec.get("shift", 0))
         if tau == 0:
             decoding = DecodingConfig("greedy", elo_shift=shift)
         else:
@@ -75,7 +79,7 @@ def main() -> None:
             for n, r in ratings.items()
         ]
     ).sort_values(["k", "bot"])
-    meta = {"config": cfg["name"], "seed": cfg["seed"], "git_commit": _git_commit(), "hardware": _hardware_label(bots[0].model.device)}
+    meta = {"config": cfg["name"], "seed": cfg["seed"], "git_commit": git_commit(), "hardware": hardware_label(bots[0].model.device)}
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
