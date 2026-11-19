@@ -45,8 +45,9 @@ The overnight pipeline wrote these on Andrew's Mac. Committed one PR per result 
 - [x] Figures and tables: `results/figures/` (#31)
 - [x] Both GRPO logs: `results/grpo-allie-small_log.csv`, `results/grpo-allie-small-exact_log.csv` (#30)
 - [x] Compute-log rows for each run
-- [ ] Upload `imitation-game-data` to the shared Drive (the folder is empty, so nobody else can
-  run anything)
+- [ ] Upload the files we generated to the shared Drive (about 37MB): `calib_dev.parquet`,
+  `calib_test.parquet`, `sf_cache_v1.parquet`, `checkpoints/`. Public weights and data come from
+  `scripts/fetch_data.py`, so the 5GB of model files do not need to go on Drive
 
 Review checks:
 - GRPO `human_kl` falls (0.0150 to 0.0093 sampled, 0.0088 exact) and `ref_kl` stays small but
@@ -89,7 +90,7 @@ python scripts/make_figures.py                                     # results/fig
 | When | Work |
 |---|---|
 | Wed 18 night | Done: cache, RQ1, RQ2, global sweep, GRPO x2, RQ3, figures |
-| Thu 19 | Split sections; full draft in Overleaf from `results/figures/` and the logs; all three read all of it. Upload `imitation-game-data` to the shared Drive; log hours in `docs/hours.md` |
+| Thu 19 | Split sections; full draft in Overleaf from `results/figures/` and the logs; all three read all of it. Upload the generated files (37MB, see checklist) to the shared Drive; fill in hours in `docs/hours.md` |
 | Fri 20 | Fix review issues, run the checklist below, submit by 6pm |
 
 Changes from the proposal to state in the midway: calibration positions from Allie's test split
@@ -158,7 +159,7 @@ the most important"); 9 Conclusion; 10 Compute thought-experiment ($1,000).
 | Implied Elo too noisy to separate methods | Resolved: noise floor 65 Elo, 95% intervals 140-315 wide per bin; headline gaps are well outside them |
 | Allie needs Python 3.11, Colab ships 3.12 | Colab installs Allie with `--ignore-requires-python`; or run on the Mac/PC |
 | GRPO does not move strength | Partly happened: GRPO lifts T=1 at the top bins but not the greedy ceiling. Week 2 tries RQ2 on the GRPO model, medium, and per-bin reward weighting; decoding results plus analysis are a complete project either way |
-| Only Andrew's Mac has the data | Upload `imitation-game-data` to the shared Drive (Thu) |
+| Only Andrew's Mac has the generated data | Upload the 37MB of generated files to the shared Drive; everything else comes from `scripts/fetch_data.py` |
 | Replication numbers don't match | Resolved: matched within 0.13 points |
 
 `docs/proposal.pdf` is the submitted proposal, compiled from Overleaf on Nov 18 (last source edit
