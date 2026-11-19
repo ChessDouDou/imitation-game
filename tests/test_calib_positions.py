@@ -62,6 +62,16 @@ def test_sampled_positions_respect_filters_and_replay() -> None:
         assert chess.Move.from_uci(pos["human_move"]) in board.legal_moves
 
 
+def test_per_player_samples_distinct_plies_of_one_side() -> None:
+    game = make_game(1450, 2700, [1] * 16)
+    for seed in range(20):
+        positions = list(sample_game_positions(game, random.Random(seed), per_player=3))
+        plies = [p["ply"] for p in positions]
+        assert len(plies) == 3 and plies == sorted(set(plies))
+        assert all(p % 2 == 0 and p >= MIN_PLY for p in plies)
+    assert len(list(sample_game_positions(game, random.Random(0), per_player=10))) == 3
+
+
 def test_low_clock_positions_skipped() -> None:
     game = make_game(1500, 1500, [1] * 10 + [160, 1, 1, 1, 1, 1], tc="180+0")
     assert clock_before(game, 10) == 175
