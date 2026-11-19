@@ -22,3 +22,4 @@
 | 2026-11-19 | Andrew | Claude Code | Bootstrap intervals for implied Elo (`implied_elo_quantile`), CI columns in `eval_calibration.py`, bands in figures | Tests: interval brackets the estimate, narrows with 10x the positions, is undefined when the human line is unstable, same draws for both quantiles; RQ1 smoke run end to end |
 | 2026-11-19 | Andrew | Claude Code | `runinfo.py` replaces private helper imports; RQ2-schedule bots in the round-robin; medium GRPO and methods round-robin configs | 59 tests pass; schedule bots checked to load the right tau/shift per k and share one model |
 | 2026-11-19 | Andrew | Claude Code | Main results LaTeX table in `make_figures.py` | Built from smoke CSVs and checked against the source rows by hand |
+| 2026-11-19 | Andrew | Claude Code | `scripts/code_overview.py` (line-numbered code overview for the final report) | Ran on the repo; spot-checked line ranges against the source files |

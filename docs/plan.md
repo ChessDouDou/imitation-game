@@ -127,6 +127,8 @@ the most important"); 9 Conclusion; 10 Compute thought-experiment ($1,000).
 - Dec 5-7 draft, Dec 8 full read by all three, Dec 9 fixes, Dec 10 submit by 6pm.
 - Strict 5-6 pp; appendices allowed but core content stays in the main 6 pages.
 - Code upload: code only, no data. Freeze the commit referenced by line numbers (tag `final`).
+  At that commit, run `python scripts/code_overview.py` to write `docs/code-overview.md` (every
+  function and class with its line range) for report section 6, and commit it with the tag.
 
 ## Risks
 | Risk | Fallback |
