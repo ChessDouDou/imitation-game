@@ -34,10 +34,9 @@ Other conflicts: Thanksgiving Thu Nov 26, Quiz 6 Mon Nov 30.
 | Midway write-up | Not started |
 
 ## Results still to commit (owner: Andrew, by Thu Nov 19)
-The overnight pipeline wrote these on Andrew's Mac; only RQ1 is in git. One PR, Jeffrey reviews.
+The overnight pipeline wrote these on Andrew's Mac; RQ1 and RQ2 are in git. One PR, Jeffrey reviews.
 - [ ] Check `$DATA_DIR/logs/pipeline.log` for FAILED steps and rerun only those
 - [ ] Rerun RQ1 for bootstrap intervals (about 15 min), then `scripts/make_figures.py`
-- [ ] RQ2, Allie-small: `results/rq2_grid_dev_allie-small.csv`, `results/rq2_test_allie-small.csv`
 - [ ] Global sweep: `results/global_sweep_dev.csv`
 - [ ] RQ3, both GRPO checkpoints: `results/rq3_calibration.csv`
 - [ ] Figures and tables: `results/figures/`
@@ -47,9 +46,9 @@ The overnight pipeline wrote these on Andrew's Mac; only RQ1 is in git. One PR, 
 - [ ] Upload `imitation-game-data` to the shared Drive (the folder is empty, so nobody else can
   run anything)
 
-Review checks: RQ2 test calibration error between the noise floor (65) and T=1 (178), with the
-expected and sampled columns in rough agreement; GRPO `human_kl` falls and `ref_kl` stays small;
-RQ3 move-match against T=1; every CSV has `git_commit`, seed, and hardware.
+Review checks: GRPO `human_kl` falls and `ref_kl` stays small; RQ3 calibration error and
+move-match against T=1 (178) and the RQ2 schedule (58); every CSV has `git_commit`, seed, and
+hardware.
 
 ## Decisions log
 | Date | Decision | Why |
