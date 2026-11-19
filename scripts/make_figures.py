@@ -173,6 +173,11 @@ def main() -> None:
         calibration_figure(rq1, out_dir / "calibration_blunder.pdf", prefix="blunder_")
         print(f"wrote {out_dir / 'calibration.pdf'} and calibration_blunder.pdf")
 
+    rq3 = results / "rq3_calibration.csv"
+    if rq3.exists():
+        calibration_figure(pd.read_csv(rq3), out_dir / "rq3_calibration.pdf")
+        print(f"wrote {out_dir / 'rq3_calibration.pdf'}")
+
     rq2 = {p.stem.removeprefix("rq2_test_"): pd.read_csv(p) for p in sorted(results.glob("rq2_test_*.csv"))}
     if rq2:
         schedule_figure(rq2, out_dir / "rq2_schedule.pdf")
