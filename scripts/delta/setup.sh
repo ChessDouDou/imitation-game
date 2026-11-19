@@ -25,5 +25,20 @@ git config core.hooksPath .githooks
 python -m pip install -q -r requirements.txt
 python -m pip install -q --no-deps -e third_party/allie
 python -m pip install -q -e .
-python scripts/fetch_data.py
-echo "Now copy calib_*.parquet, sf_cache_v1.parquet, and checkpoints/ from the shared Drive into $DATA_DIR"
+
+# The team's data lives in Andrew's folder, readable by the course group. Link the inputs instead
+# of copying them; your own runs write checkpoints and results into your own DATA_DIR.
+SHARED=/work/hdd/bjop/apeng5/imitation-game-data
+if [ "$USER" != apeng5 ] && [ -r "$SHARED/sf_cache_v1.parquet" ]; then
+  for f in models data calib_dev.parquet calib_test.parquet sf_cache_v1.parquet; do
+    ln -sfn "$SHARED/$f" "$DATA_DIR/$f"
+  done
+  mkdir -p "$DATA_DIR/checkpoints"
+  for c in "$SHARED"/checkpoints/*; do
+    ln -sfn "$c" "$DATA_DIR/checkpoints/$(basename "$c")"
+  done
+  echo "Linked team data from $SHARED into $DATA_DIR"
+else
+  python scripts/fetch_data.py
+  echo "Public data is in $DATA_DIR; generated files (calib_*.parquet, sf_cache_v1.parquet, checkpoints/) come from the Drive backup"
+fi

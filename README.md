@@ -20,9 +20,10 @@ fine-tuning) close that strength gap while staying human-like.
 
 Data, model weights, checkpoints, and the Stockfish cache are **not** in git. Everything is read
 from `DATA_DIR`. Public files (Allie and Maia-2 weights, Allie's test split; about 5GB) come from
-Hugging Face via `scripts/fetch_data.py`. Files we generated (about 37MB) live in the shared
-Google Drive folder: `calib_dev.parquet`, `calib_test.parquet`, `sf_cache_v1.parquet`, and
-`checkpoints/` (GRPO LoRA weights).
+Hugging Face via `scripts/fetch_data.py`. Files we generated (`calib_dev.parquet`,
+`calib_test.parquet`, `sf_cache_v1.parquet`, `checkpoints/`) live on NCSA Delta in
+`/work/hdd/bjop/apeng5/imitation-game-data`, where `scripts/delta/setup.sh` links them for each of
+us (see `docs/delta.md`). The shared Google Drive folder is a frozen Nov 19 backup of them.
 
 ## Setup
 Python 3.11 (Allie requires it).
@@ -36,7 +37,7 @@ pip install --no-deps -e third_party/allie
 pip install -e .
 export DATA_DIR=/path/to/imitation-game-data
 python scripts/fetch_data.py        # public weights and data; --skip_medium saves 3.7GB
-# then copy calib_*.parquet, sf_cache_v1.parquet, and checkpoints/ from the shared Drive into DATA_DIR
+# off Delta: copy calib_*.parquet, sf_cache_v1.parquet, checkpoints/ from Delta (or the Drive backup)
 ```
 Allie goes in with `--no-deps` because it pins `torch==2.2.2`, which conflicts with Maia-2
 (torch 2.8) and doesn't support the RTX 5080. Allie's code runs fine on torch 2.8.

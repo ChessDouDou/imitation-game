@@ -21,14 +21,14 @@ run `accounts` to see what is left).
 3. GitHub access on Delta (the repo is private): on Delta, run
    `ssh-keygen -t ed25519 -N "" -f ~/.ssh/id_ed25519_github` and add
    `Host github.com / IdentityFile ~/.ssh/id_ed25519_github / IdentitiesOnly yes` to
-   `~/.ssh/config`. Add the public key to the repo as a **read-only deploy key**
-   (`gh repo deploy-key add key.pub --title "Delta <user> (read-only)"`) or ask Andrew to.
+   `~/.ssh/config`, and add the public key to **your own GitHub account** (Settings, SSH keys).
+   Only the repo owner can add deploy keys; Andrew's Delta account uses a read-only one.
 4. `git clone --recurse-submodules git@github.com:ChessDouDou/imitation-game.git ~/imitation-game`
-5. `bash ~/imitation-game/scripts/delta/setup.sh` (conda env with Python 3.11, installs, public
-   data into `/work/hdd/bjop/$USER/imitation-game-data`).
-6. Copy our generated files into that folder (from your laptop:
-   `rsync -a calib_dev.parquet calib_test.parquet sf_cache_v1.parquet checkpoints delta:/work/hdd/bjop/YOUR_NCSA_USERNAME/imitation-game-data/`).
-7. Check: `cd ~/logs && sbatch ~/imitation-game/scripts/delta/test_gpu.slurm` (GPU visible, tests
+5. `bash ~/imitation-game/scripts/delta/setup.sh`: conda env with Python 3.11 and installs, then
+   your `DATA_DIR` (`/work/hdd/bjop/$USER/imitation-game-data`) gets symlinks to the team's data
+   in Andrew's folder (models, test split, positions, Stockfish cache, checkpoints). Nothing is
+   copied; your own runs write into your own folder.
+6. Check: `cd ~/logs && sbatch ~/imitation-game/scripts/delta/test_gpu.slurm` (GPU visible, tests
    pass, 500-game move-match on CUDA).
 
 ## Running experiments
@@ -45,6 +45,13 @@ scancel <jobid>
 `--time` says otherwise; batch jobs can run up to 48 hours). Results go to `results/` and
 `$DATA_DIR/checkpoints/` on Delta; copy them back to a laptop and commit them by PR as usual
 (the deploy key is read-only, so Delta cannot push).
+
+## Shared data
+The team's data lives in `/work/hdd/bjop/apeng5/imitation-game-data`, readable by the whole
+course group (`delta_bjop`), not just our team, and not backed up. Read inputs from it through
+your symlinks; never write into it. For your own GRPO runs, use a new config `name`, so the
+checkpoint goes into your folder instead of following a symlink into Andrew's (that write would
+fail). The shared Google Drive folder is a frozen backup of the generated files from Nov 19.
 
 ## Storage
 | Path | Size | Use |

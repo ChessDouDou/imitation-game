@@ -21,7 +21,7 @@ All midway experiments are done and committed; what is left for the midway is th
 | Allie replication (`scripts/eval_movematch.py`) | Done: medium 55.57% vs paper 55.7%; small 54.4% (`results/`) |
 | Calibration positions (`scripts/make_calib_positions.py`) | Done: 2.5k dev + 2.5k test per bin, up to 3 per player-game |
 | Win%, move loss, blunders (`metric/winprob.py`) | Done |
-| Stockfish cache v1 (`scripts/precompute_stockfish.py`) | Done Nov 19 1:15am: 40k positions, 1.30M moves, 2 h 46 min; validated (research log). On the shared Drive |
+| Stockfish cache v1 (`scripts/precompute_stockfish.py`) | Done Nov 19 1:15am: 40k positions, 1.30M moves, 2 h 46 min; validated (research log). Shared on Delta; Drive has a backup |
 | Implied Elo (`metric/implied_elo.py`) | Done: balanced positions, least-squares line, mean loss + blunder rate, 95% bootstrap intervals (in the RQ1/RQ3 CSVs and figures) |
 | Allie + Maia-2 decoding (`decoding/`) | Done; Maia-2 matches its own inference to 1e-4 |
 | RQ1/RQ3 eval (`scripts/eval_calibration.py`) | Done: human noise-floor row, blunder columns, `--grpo_configs` for LoRA checkpoints |
@@ -71,6 +71,7 @@ Review checks:
 | Nov 18 | Keep a small bot round-robin (Bradley-Terry) in week 2 | Only check that GRPO is not gaming the shared Stockfish metric |
 | Nov 18 | Drop the Maia-2 replication | Needs the 12.9GB Dec 2019 dump; the Allie replication meets the course requirement |
 | Nov 18 | Mac runs the cache and small-model runs; Andrew's PC runs medium GRPO | Mac is free tonight; medium needs the 5080 |
+| Nov 19 | Delta is the team's shared data location (Andrew's `/work` folder, group-readable; `setup.sh` symlinks it); Google Drive becomes a frozen backup | No copying; same files for everyone; Drive only matters if Delta is lost |
 | Nov 19 | Week-2+ GPU runs move to NCSA Delta (A40s, free course allocation) instead of Colab or Andrew's PC | Free, about 10x faster than the Mac, jobs run in parallel and up to 48 h; set up and tested Nov 19 (`docs/delta.md`) |
 | open | Who writes which midway section | Team decision |
 
