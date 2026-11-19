@@ -23,3 +23,4 @@
 | 2026-11-19 | Andrew | Claude Code | `runinfo.py` replaces private helper imports; RQ2-schedule bots in the round-robin; medium GRPO and methods round-robin configs | 59 tests pass; schedule bots checked to load the right tau/shift per k and share one model |
 | 2026-11-19 | Andrew | Claude Code | Main results LaTeX table in `make_figures.py` | Built from smoke CSVs and checked against the source rows by hand |
 | 2026-11-19 | Andrew | Claude Code | `scripts/code_overview.py` (line-numbered code overview for the final report) | Ran on the repo; spot-checked line ranges against the source files |
+| 2026-11-19 | Andrew | Claude Code | Cleanup: configs name models by `model:` through one loader, removed unused config and keys, unused import, README workflow fixes | pyflakes clean; 61 tests pass; global sweep, GRPO (2 steps), and RQ3 eval rerun end to end with identical numbers to before |

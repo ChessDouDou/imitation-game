@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pandas as pd
 import torch
-import yaml
 
-from imitation.decoding import load_allie, run_global_sweep, save_sweep_results, select_best_global
+from imitation.decoding import run_global_sweep, save_sweep_results, select_best_global
+from imitation.decoding.models import load_named_model, read_yaml
 from imitation.metric.implied_elo import implied_elo
 
 
@@ -18,14 +18,13 @@ def main() -> None:
     parser.add_argument("--output", default=None, help="Output CSV path override.")
     args = parser.parse_args()
 
-    with open(args.config) as f:
-        cfg = yaml.safe_load(f)
+    cfg = read_yaml(args.config)
 
     seed = int(cfg["seed"])
     torch.manual_seed(seed)
 
     data_dir = Path(os.environ["DATA_DIR"])
-    model = load_allie(cfg["model_config"], data_dir / cfg["checkpoint_relpath"])
+    model = load_named_model(cfg["model"], data_dir)
     pos_path = Path(args.positions) if args.positions else data_dir / "calib_dev.parquet"
     cache_path = Path(args.cache) if args.cache else data_dir / "sf_cache_v1.parquet"
     positions = pd.read_parquet(pos_path).to_dict(orient="records")

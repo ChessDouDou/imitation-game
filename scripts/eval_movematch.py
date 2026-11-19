@@ -4,7 +4,6 @@ import time
 from pathlib import Path
 
 import pandas as pd
-import torch
 
 from imitation.data.allie_test import load_allie_test, mover_elo
 from imitation.data.calib_positions import bin_center

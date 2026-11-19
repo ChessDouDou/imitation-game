@@ -187,6 +187,8 @@ Data formats:
 ## Repo conventions
 - Layout: our code in `src/imitation/`, entry points in `scripts/`, one YAML per experiment in
   `configs/`, notebooks only for analysis and the Colab bootstrap, tests in `tests/`.
+- Configs name models by `model:` (`allie-small`, `allie-medium`, `maia2-blitz`); paths to Allie
+  configs and checkpoints live only in `decoding/models.py`.
 - Data root comes from the `DATA_DIR` env var. Never hardcode personal paths.
 - Every run logs config, seed, git commit, hardware, and wall time. Final
   numbers go in `results/*.csv`; report tables are built from those files, never typed by hand.

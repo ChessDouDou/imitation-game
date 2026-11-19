@@ -5,9 +5,8 @@ import time
 
 import pandas as pd
 import torch
-import yaml
 
-from imitation.decoding import load_allie
+from imitation.decoding.models import load_named_model, read_yaml
 from imitation.runinfo import git_commit, hardware_label
 from imitation.metric.implied_elo import balanced_positions
 from imitation.train.grpo import GRPOConfig, is_val, train
@@ -19,12 +18,11 @@ def main() -> None:
     parser.add_argument("--device", default=None)
     args = parser.parse_args()
 
-    with open(args.config) as f:
-        cfg = yaml.safe_load(f)
+    cfg = read_yaml(args.config)
     grpo_cfg = GRPOConfig(seed=int(cfg["seed"]), **cfg["grpo"])
 
     data_dir = Path(os.environ["DATA_DIR"])
-    model = load_allie(cfg["model_config"], data_dir / cfg["checkpoint_relpath"], device=args.device)
+    model = load_named_model(cfg["model"], data_dir, args.device)
     positions = pd.read_parquet(data_dir / "calib_dev.parquet").to_dict(orient="records")
     cache = pd.read_parquet(data_dir / f"sf_cache_{cfg['cache_version']}.parquet")
 

@@ -23,7 +23,7 @@ def load_named_model(name: str, data_dir: Path, device: str | None = None):
 def load_grpo_checkpoint(cfg: dict, data_dir: Path, device: str | None = None):
     from imitation.train.grpo import load_lora
 
-    model = load_allie(cfg["model_config"], data_dir / cfg["checkpoint_relpath"], device=device)
+    model = load_named_model(cfg["model"], data_dir, device)
     state = torch.load(data_dir / "checkpoints" / cfg["name"] / "lora.pt", map_location="cpu")
     load_lora(model, state, cfg["grpo"]["lora_rank"], cfg["grpo"]["lora_alpha"])
     return model

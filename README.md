@@ -44,8 +44,8 @@ each experiment. `docs/research-log.md` has what we found and why the method cha
 
 ## Workflow
 - One branch per task (`name/short-topic`), small PRs, one teammate reviews before merge.
-- One GitHub Issue per task with an assignee and due date.
-- Every experiment run logs config, seed, git commit, GPU type, and wall time.
+- Every experiment run logs config, seed, git commit, hardware, and wall time.
+- Run `pytest` before opening a PR (tests that need Stockfish or `DATA_DIR` skip without them).
 - Final numbers go in `results/*.csv`; report tables are built from those files.
 - Shared data files are versioned (`sf_cache_v1`, `v2`, ...) and never overwritten.
 - Log hours, AI use, and course changes in `docs/` as you go.
