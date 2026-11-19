@@ -33,7 +33,7 @@ All midway experiments are done and committed; what is left for the midway is th
 | RQ2 per-bin tau(k), g(k) search (`decoding/schedule.py`, `scripts/run_decoding_search.py`) | Code done: 9 temperatures x 13 shifts per bin on dev, chosen on expected loss, reported on test |
 | **RQ2 results, Allie-small** (`results/rq2_*_allie-small.csv`) | Done Nov 19 2:34am: test calibration error 58 (expected) / 62 (sampled) vs 178 (T=1) and 394 (greedy); top bin capped at about 2360 (ceiling). Medium and Maia-2 in week 2 |
 | Round-robin Bradley-Terry check (`eval/roundrobin.py`, `scripts/run_roundrobin.py`) | Done for Allie-small greedy vs T=1 at 4 k (560 games, `results/roundrobin-allie-small_*.csv`): ratings rise only ~150-200 Elo across a 1200 Elo range of k. Methods round-robin (schedule, GRPO bots) is week 2 |
-| Midway write-up | **Not started; next.** Inputs: `results/figures/*` (figures, `replication_table.tex`, `results_table.tex`), research log, AI-use log, compute log |
+| Midway write-up | **First full draft done Nov 19** in the Overleaf project (renamed "10423 Project"), file `midway.tex`, now the main document (`main.tex` is the proposal). About 3.4 pages of content plus references (limit 4, references excluded); compiles with 0 errors and 0 warnings. Red TODOs for the team: liaison feedback, owners in the plan table, each member's human work. Then everyone reads it and submits by Fri 6pm |
 
 ## Results still to commit (owner: Andrew, by Thu Nov 19)
 The overnight pipeline wrote these on Andrew's Mac. Committed one PR per result as each landed
