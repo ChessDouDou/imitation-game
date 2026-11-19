@@ -164,6 +164,40 @@ def replication_table(results: Path, out: Path) -> None:
     out.write_text("\n".join(lines) + "\n")
 
 
+def fmt(value: float, digits: int = 0) -> str:
+    return "--" if pd.isna(value) else f"{value:.{digits}f}"
+
+
+def results_table(frames: list[pd.DataFrame], rq2: dict[str, pd.DataFrame], out: Path) -> None:
+    """One row per method: calibration error (mean loss and blunder rate), move-match, ms/move."""
+    labels = {"greedy": "greedy", "temperature": "T=1"}
+    lines = [
+        r"\begin{tabular}{lrrrr}",
+        r"\toprule",
+        r"Method & Cal.\ error & Cal.\ error (blunders) & Move-match (\%) & ms/move \\",
+        r"\midrule",
+    ]
+    seen_human = False
+    for df in frames:
+        for _, row in df.iterrows():
+            if row["config"] == "human":
+                if seen_human:
+                    continue
+                seen_human = True
+                name = "Humans (noise floor)"
+            else:
+                name = f"{row['config']} {labels[row['strategy']]}"
+            lines.append(
+                f"{name} & {fmt(row['cal_error'])} & {fmt(row['blunder_cal_error'])} & "
+                f"{fmt(100 * row['move_match'], 1)} & {fmt(row.get('ms_per_move'), 2)} \\\\"
+            )
+    for model, sched in rq2.items():
+        cal = (sched["implied_elo_sampled"] - sched["k"]).abs().mean()
+        lines.append(f"{model} per-bin tau(k), g(k) & {fmt(cal)} & -- & {fmt(100 * sched['move_match_sampled'].mean(), 1)} & -- \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    out.write_text("\n".join(lines) + "\n")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build report figures and tables from results/ CSVs.")
     parser.add_argument("--results", default="results")
@@ -200,6 +234,11 @@ def main() -> None:
     for path in sorted(results.glob("*_ratings.csv")):
         roundrobin_figure(pd.read_csv(path), out_dir / f"{path.stem}.pdf")
         print(f"wrote {out_dir / path.stem}.pdf")
+
+    frames = [pd.read_csv(p) for p in (calib, rq3) if p.exists()]
+    if frames or rq2:
+        results_table(frames, rq2, out_dir / "results_table.tex")
+        print(f"wrote {out_dir / 'results_table.tex'}")
 
 
 if __name__ == "__main__":
