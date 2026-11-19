@@ -141,7 +141,7 @@ No grace days on project work. Late: 1-5 days = 90/75/55/30/0%.
 | Decoding (Allie, Maia-2) | `decoding/generate.py`, `decoding/maia.py` | |
 | RQ1 + RQ3 eval | `decoding/sweep.py:run_global_sweep` | `scripts/eval_calibration.py` |
 | Global sweep (RQ2 first step) | `decoding/sweep.py` | `scripts/run_global_sweep.py` |
-| Per-bin tau(k), g(k) search (RQ2) | `decoding/schedule.py` | `scripts/run_decoding_search.py` |
+| Per-bin tau(k), g(k) search (RQ2) | `decoding/schedule.py` | `scripts/run_decoding_search.py` (`--model` or `--grpo_config`) |
 | Load a model by name or a GRPO checkpoint | `decoding/models.py` | |
 | Bot round-robin, Bradley-Terry (independent check) | `eval/roundrobin.py` | `scripts/run_roundrobin.py` (bots in `configs/roundrobin*.yaml`; a bot is a model or GRPO checkpoint, a k, and a temperature/shift or an RQ2 schedule CSV) |
 | GRPO + LoRA (RQ3) | `train/reward.py`, `train/grpo.py` | `scripts/train_grpo.py` |
