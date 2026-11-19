@@ -3,6 +3,7 @@ from pathlib import Path
 from typing import Any, Literal, Mapping, Sequence
 import time
 
+import chess
 from omegaconf import OmegaConf
 import torch
 import torch.nn.functional as F
@@ -160,6 +161,34 @@ def timed_generate_moves(
     _sync_if_cuda(model.device)
     elapsed_ms = (time.perf_counter() - t0) * 1000.0
     return moves_out, elapsed_ms / len(positions)
+
+
+def _greedy_along_game(tokenizer: UCITokenizer, logits: torch.Tensor, game: Game) -> list[str]:
+    board = chess.Board()
+    preds = []
+    for ply in range(min(len(game.moves), tokenizer.max_length - 2)):
+        legal = [m.uci() for m in board.legal_moves]
+        ids = torch.tensor([tokenizer.token_to_id[m] for m in legal], dtype=torch.long)
+        preds.append(legal[int(logits[2 + ply, ids].argmax().item())])
+        board.push_uci(game.moves[ply])
+    return preds
+
+
+def predict_game_moves(model: AllieModel, games: Sequence[Game], batch_size: int = 32) -> list[list[str]]:
+    preds = []
+    with torch.inference_mode():
+        for start in range(0, len(games), batch_size):
+            chunk = list(games[start : start + batch_size])
+            batch = model.tokenizer.pad_and_collate(chunk, return_labels=False)
+            outputs = model.model(
+                input_ids=batch["input_ids"].to(model.device),
+                attention_mask=batch["attention_mask"].to(model.device),
+                position_ids=batch["position_ids"].to(model.device),
+            )
+            logits = outputs["logits"].float().cpu()
+            for i, game in enumerate(chunk):
+                preds.append(_greedy_along_game(model.tokenizer, logits[i], game))
+    return preds
 
 
 def generate_moves(

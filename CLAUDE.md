@@ -59,10 +59,11 @@ No grace days on project work. Late: 1-5 days = 90/75/55/30/0%.
   checkpoint (`from_pretrained(type="blitz")`) for calibration comparisons.
 - **Elo conditioning:** self and opponent rating both set to k.
 - **Rating bins:** 1000-2600 in eight 200-Elo bins (centers 1100, 1300, ..., 2500).
-- **Calibration positions:** held-out Lichess blitz month not in Allie's training data (e.g.
-  2023-01). Skip the first 5 moves and moves with under 30s on the clock. About 5k dev and 5k
-  test positions per bin.
-- **Move quality:** Stockfish 17, fixed node limit (start 1e5 nodes), 1 thread per process.
+- **Calibration positions:** Allie's held-out 2022 blitz test split (`scripts/make_calib_positions.py`).
+  Bin by the mover's rating; one position per player per game; skip plies < 10 and positions
+  with under 30s on the clock; dev/test split by game. 1k dev and 1k test positions per bin
+  (only ~2k per bin per split exist). A 2023 Lichess month is the fallback if we need more.
+- **Move quality:** Stockfish 19, fixed node limit (start 1e5 nodes), 1 thread per process.
   Win% = 50 + 50 * (2 / (1 + exp(-0.00368208 * cp)) - 1) (Lichess formula).
   Move loss = Win%(best move) - Win%(after move). Blunder = loss >= 20. Also report centipawn
   loss capped at 1000 for comparability.
@@ -106,9 +107,12 @@ Tasks, dates, and per-deliverable checklists live in `docs/plan.md`. Shared inte
 `implied_elo(positions, moves, cache) -> per-bin Elo`. Update this section if they change.
 
 Data formats (proposed in PR #2, confirm before building modules 4, 5, 7):
-- Positions: `$DATA_DIR/calib_{dev,test}.parquet`, one row per position with `position_id`,
-  `moves_uci` (space-separated history), `target_elo` (the **bin center**, e.g. 1500, not the
-  player's rating), `human_move`, optional `time_control`.
+- Positions: `$DATA_DIR/calib_{dev,test}.parquet`, one row per position with `position_id`
+  (`{game_id}-{ply}`), `moves_uci` (space-separated history), `target_elo` (the **bin center**,
+  e.g. 1500, not the player's rating), `human_move`, `time_control`, plus `game_id`, `split`,
+  `ply`, `mover_elo`, `opponent_elo`, `clock_s`.
+- `$DATA_DIR` layout mirrors Hugging Face: `models/{ablations/small,medium}/best.pt`,
+  `data/lichess-2022-blitz-test/2022-test-annotated.jsonl`.
 - Stockfish cache: `$DATA_DIR/sf_cache_v1.parquet`, one row per legal move with `position_id`,
   `move_uci`, `loss`.
 
