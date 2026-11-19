@@ -13,7 +13,8 @@ What needs to be done and when. Ownership is not decided yet. Last updated Thu N
 Internal deadline for every deliverable: submit by 6pm on the due date. No grace days.
 Other conflicts: Thanksgiving Thu Nov 26, Quiz 6 Mon Nov 30.
 
-## Status (Wed Nov 18, late)
+## Status (Thu Nov 19)
+All midway experiments are done and committed; what is left for the midway is the write-up.
 | Piece | Status |
 |---|---|
 | Repo, setup, push block, Colab bootstrap | Done |
@@ -21,7 +22,7 @@ Other conflicts: Thanksgiving Thu Nov 26, Quiz 6 Mon Nov 30.
 | Calibration positions (`scripts/make_calib_positions.py`) | Done: 2.5k dev + 2.5k test per bin, up to 3 per player-game |
 | Win%, move loss, blunders (`metric/winprob.py`) | Done |
 | Stockfish cache v1 (`scripts/precompute_stockfish.py`) | Done Nov 19 1:15am: 40k positions, 1.30M moves, 2 h 46 min; validated (research log). Not yet on the shared Drive |
-| Implied Elo (`metric/implied_elo.py`) | Done: balanced positions, least-squares line, mean loss + blunder rate, 95% bootstrap intervals (in `eval_calibration.py` and the figures; not in the overnight RQ1 run, which uses the earlier code, so rerun RQ1 for intervals, ~15 min) |
+| Implied Elo (`metric/implied_elo.py`) | Done: balanced positions, least-squares line, mean loss + blunder rate, 95% bootstrap intervals (in the RQ1/RQ3 CSVs and figures) |
 | Allie + Maia-2 decoding (`decoding/`) | Done; Maia-2 matches its own inference to 1e-4 |
 | RQ1/RQ3 eval (`scripts/eval_calibration.py`) | Done: human noise-floor row, blunder columns, `--grpo_configs` for LoRA checkpoints |
 | **RQ1 results** (`results/rq1_calibration.csv`) | Done Nov 19 1:44am on test (20k positions): calibration error greedy 394/423/483, T=1 178/153/227 (Allie-small/medium/Maia-2), noise floor 65. Rerun 5:11am with 95% bootstrap intervals (identical point estimates) |
@@ -31,8 +32,8 @@ Other conflicts: Thanksgiving Thu Nov 26, Quiz 6 Mon Nov 30.
 | Figures (`scripts/make_figures.py`) | Done and built from the final CSVs (Nov 19 5:27am) in `results/figures/`: calibration with 95% bands (+ blunder version), RQ2 calibration and schedule, RQ3 calibration, round-robin ratings, `replication_table.tex`, `results_table.tex`. Ready for the midway |
 | RQ2 per-bin tau(k), g(k) search (`decoding/schedule.py`, `scripts/run_decoding_search.py`) | Code done: 9 temperatures x 13 shifts per bin on dev, chosen on expected loss, reported on test |
 | **RQ2 results, Allie-small** (`results/rq2_*_allie-small.csv`) | Done Nov 19 2:34am: test calibration error 58 (expected) / 62 (sampled) vs 178 (T=1) and 394 (greedy); top bin capped at about 2360 (ceiling). Medium and Maia-2 in week 2 |
-| Round-robin Bradley-Terry check (`eval/roundrobin.py`, `scripts/run_roundrobin.py`) | Code done: batched bot games from real test-game openings, both colors, Bradley-Terry ratings; smoke-tested (18 games, 48 s). No Stockfish needed |
-| Midway write-up | Not started |
+| Round-robin Bradley-Terry check (`eval/roundrobin.py`, `scripts/run_roundrobin.py`) | Done for Allie-small greedy vs T=1 at 4 k (560 games, `results/roundrobin-allie-small_*.csv`): ratings rise only ~150-200 Elo across a 1200 Elo range of k. Methods round-robin (schedule, GRPO bots) is week 2 |
+| Midway write-up | **Not started; next.** Inputs: `results/figures/*` (figures, `replication_table.tex`, `results_table.tex`), research log, AI-use log, compute log |
 
 ## Results still to commit (owner: Andrew, by Thu Nov 19)
 The overnight pipeline wrote these on Andrew's Mac. Committed one PR per result as each landed
@@ -71,11 +72,10 @@ Review checks:
 | open | Who writes which midway section | Team decision |
 
 ## Midway (Nov 19-20)
-**Overnight pipeline:** `scripts/run_midway.sh` waits for `sf_cache_v1.parquet`, then runs RQ1, RQ2
-(Allie-small), the global sweep, both GRPO runs, RQ3, and the figures in order. Progress is in
-`$DATA_DIR/logs/pipeline.log`, each step's output in `$DATA_DIR/logs/<step>.log`. Started Nov 18
-at 11:30pm; expected done around 4:30-5am Nov 19. Results land in `results/` (commit them by PR
-after review). The commands it runs, for re-running one step by hand:
+**Overnight pipeline (done):** `scripts/run_midway.sh` ran RQ1, RQ2 (Allie-small), the global
+sweep, both GRPO runs, RQ3, and the figures from 1:15am to 4:42am Nov 19 with no failures; RQ1
+and RQ3 were rerun with bootstrap intervals by 5:27am. Logs are in `$DATA_DIR/logs/`. The
+commands, for re-running one step by hand:
 ```bash
 python scripts/eval_calibration.py --split test                    # RQ1 -> results/rq1_calibration.csv
 python scripts/run_global_sweep.py --positions $DATA_DIR/calib_dev.parquet --output results/global_sweep_dev.csv
@@ -88,9 +88,8 @@ python scripts/make_figures.py                                     # results/fig
 ```
 | When | Work |
 |---|---|
-| Wed 18 night | Cache run (in progress); upload `imitation-game-data` to the shared Drive |
-| Thu 19 morning | RQ1 on test and the calibration figure; start both GRPO runs (~40 min each on the Mac) |
-| Thu 19 | Global sweeps on dev; RQ3 eval of both GRPO checkpoints; full draft in Overleaf; all three read all of it |
+| Wed 18 night | Done: cache, RQ1, RQ2, global sweep, GRPO x2, RQ3, figures |
+| Thu 19 | Split sections; full draft in Overleaf from `results/figures/` and the logs; all three read all of it. Upload `imitation-game-data` to the shared Drive; log hours in `docs/hours.md` |
 | Fri 20 | Fix review issues, run the checklist below, submit by 6pm |
 
 Changes from the proposal to state in the midway: calibration positions from Allie's test split
@@ -156,12 +155,11 @@ the most important"); 9 Conclusion; 10 Compute thought-experiment ($1,000).
 ## Risks
 | Risk | Fallback |
 |---|---|
-| Cache not done by Thu morning | Run RQ1 on the dev or partial cache; state the size in the midway |
-| Implied Elo too noisy to separate methods | Report the human noise floor; add positions (more per game) or a 2023 Lichess month |
+| Implied Elo too noisy to separate methods | Resolved: noise floor 65 Elo, 95% intervals 140-315 wide per bin; headline gaps are well outside them |
 | Allie needs Python 3.11, Colab ships 3.12 | Colab installs Allie with `--ignore-requires-python`; or run on the Mac/PC |
-| GRPO not running by Nov 20 | Midway reports the loop design and a smoke run; tuned results in week 2 |
-| GRPO does not move strength | Decoding results plus analysis is still a complete project |
-| Replication numbers don't match | Done: matched within 0.13 points |
+| GRPO does not move strength | Partly happened: GRPO lifts T=1 at the top bins but not the greedy ceiling. Week 2 tries RQ2 on the GRPO model, medium, and per-bin reward weighting; decoding results plus analysis are a complete project either way |
+| Only Andrew's Mac has the data | Upload `imitation-game-data` to the shared Drive (Thu) |
+| Replication numbers don't match | Resolved: matched within 0.13 points |
 
 `docs/proposal.pdf` is the submitted proposal, compiled from Overleaf on Nov 18 (last source edit
 Nov 4); the date line shows the compile date because the source uses `\today`.

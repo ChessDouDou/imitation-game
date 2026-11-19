@@ -1,9 +1,9 @@
 import chess.engine
 import pytest
 
+from imitation.metric.implied_elo import per_position
 from imitation.metric.winprob import (
     centipawn_losses,
-    is_blunder,
     move_losses,
     score_to_cp,
     win_percent,
@@ -42,10 +42,8 @@ def test_move_losses_relative_to_best_move() -> None:
 
 def test_blunder_threshold() -> None:
     losses = move_losses({"e2e4": 50, "f2f3": 20, "g2g4": -300})
-    assert not is_blunder(losses["f2f3"])
-    assert is_blunder(losses["g2g4"])
-    assert is_blunder(20.0)
-    assert not is_blunder(19.99)
+    flags = per_position([losses["f2f3"], losses["g2g4"], 20.0, 19.99], "blunder_rate")
+    assert flags.tolist() == [0.0, 1.0, 1.0, 0.0]
 
 
 def test_centipawn_losses() -> None:
