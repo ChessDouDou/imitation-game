@@ -70,6 +70,7 @@ Review checks:
 | Nov 18 | Keep a small bot round-robin (Bradley-Terry) in week 2 | Only check that GRPO is not gaming the shared Stockfish metric |
 | Nov 18 | Drop the Maia-2 replication | Needs the 12.9GB Dec 2019 dump; the Allie replication meets the course requirement |
 | Nov 18 | Mac runs the cache and small-model runs; Andrew's PC runs medium GRPO | Mac is free tonight; medium needs the 5080 |
+| Nov 19 | Week-2+ GPU runs move to NCSA Delta (A40s, free course allocation) instead of Colab or Andrew's PC | Free, about 10x faster than the Mac, jobs run in parallel and up to 48 h; set up and tested Nov 19 (`docs/delta.md`) |
 | open | Who writes which midway section | Team decision |
 
 ## Midway (Nov 19-20)
@@ -117,8 +118,8 @@ Maia-2 conditions identically for all ratings >= 2000; Maia-2 replication droppe
 - [ ] One Phigrade group submission, all 3 members added
 
 ## Week 2: methods (Nov 21-27)
-Ready to run once the midway results are in: `configs/grpo_medium.yaml` (on the PC; batch 32
-for 16GB), `scripts/run_decoding_search.py --model allie-medium` and `--model maia2-blitz`, and
+Ready to run on Delta (`docs/delta.md`, one `sbatch scripts/delta/run.slurm ...` per job, in
+parallel): `configs/grpo_medium.yaml` (batch 32; an A40 has 48GB, so 64 also fits), `scripts/run_decoding_search.py --model allie-medium` and `--model maia2-blitz`, and
 `configs/roundrobin_methods.yaml` (greedy vs T=1 vs RQ2 schedule vs GRPO bots at k = 1100, 1700,
 2300; needs `results/rq2_test_allie-small.csv` and the GRPO checkpoint).
 | Work | Done when |

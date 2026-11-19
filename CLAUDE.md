@@ -148,6 +148,7 @@ No grace days on project work. Late: 1-5 days = 90/75/55/30/0%.
 | Figures and tables | | `scripts/make_figures.py` |
 | Run metadata (git commit, hardware) | `runinfo.py` | |
 | Download public weights and data into `DATA_DIR` | | `scripts/fetch_data.py` |
+| Run on NCSA Delta (setup, any job on one A40, GPU check) | `scripts/delta/env.sh` | `scripts/delta/setup.sh`, `run.slurm`, `test_gpu.slurm` |
 | Overnight midway pipeline | | `scripts/run_midway.sh` |
 All paths under `src/imitation/`. Shared interfaces: every model wrapper has
 `legal_logits(positions, elo_shift) -> [(legal_moves, logits)]`;
@@ -202,7 +203,12 @@ Data formats:
   experiment (`scripts/run_midway.sh`, about 3.5 h for all of them). Models load on MPS by
   default (`load_allie` picks CUDA, then MPS, then CPU). Long runs: launch detached under
   `caffeinate -i` and keep the lid open.
-- Andrew's PC (RTX 5080 16GB, Ryzen 9800X3D, 32GB RAM): medium GRPO runs. Coordinate use in the
-  group chat. Blackwell (sm_120) needs torch built with CUDA 12.8+ (torch 2.8 from Maia-2 is fine).
-- Colab (each member has their own account) for short jobs and sweeps. Colab ships Python 3.12;
-  the bootstrap installs Allie with `--ignore-requires-python`.
+- **NCSA Delta (main GPU compute from week 2):** free course allocation `bjop-delta-gpu`, A40
+  GPUs via Slurm batch jobs; setup, storage, and job commands in `docs/delta.md`. Submit any
+  experiment with `sbatch scripts/delta/run.slurm python scripts/...`. About 10x faster than the
+  Mac (500-game move-match: 4 s). The repo's Delta deploy key is read-only: copy results back
+  and commit them by PR from a laptop.
+- Andrew's PC (RTX 5080 16GB, Ryzen 9800X3D, 32GB RAM): backup. Blackwell (sm_120) needs torch
+  built with CUDA 12.8+ (torch 2.8 from Maia-2 is fine).
+- Colab: fallback only. Colab ships Python 3.12; the bootstrap installs Allie with
+  `--ignore-requires-python`.
