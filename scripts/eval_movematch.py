@@ -9,7 +9,7 @@ import torch
 from imitation.data.allie_test import load_allie_test, mover_elo
 from imitation.data.calib_positions import bin_center
 from imitation.decoding import load_allie, predict_game_moves
-from imitation.decoding.sweep import _git_commit
+from imitation.runinfo import git_commit, hardware_label
 
 
 def main() -> None:
@@ -43,8 +43,8 @@ def main() -> None:
     overall = pd.DataFrame([{"bin": "all", "move_match": df["hit"].mean(), "n_positions": len(df)}])
     out = pd.concat([overall, summary.astype({"bin": int}).astype({"bin": str})], ignore_index=True)
     out["n_games"] = len(games)
-    out["git_commit"] = _git_commit()
-    out["hardware"] = str(model.device)
+    out["git_commit"] = git_commit()
+    out["hardware"] = hardware_label(model.device)
     out["wall_time_s"] = round(wall_time_s, 1)
 
     Path(args.output).parent.mkdir(parents=True, exist_ok=True)

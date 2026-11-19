@@ -8,7 +8,7 @@ import torch
 import yaml
 
 from imitation.decoding import load_allie
-from imitation.decoding.sweep import _git_commit, _hardware_label
+from imitation.runinfo import git_commit, hardware_label
 from imitation.metric.implied_elo import balanced_positions
 from imitation.train.grpo import GRPOConfig, is_val, train
 
@@ -46,8 +46,8 @@ def main() -> None:
         exact=grpo_cfg.exact,
         n_train=len(train_positions),
         n_val=len(val_positions),
-        git_commit=_git_commit(),
-        hardware=_hardware_label(model.device),
+        git_commit=git_commit(),
+        hardware=hardware_label(model.device),
         wall_time_s=wall_time_s,
     )
     df.to_csv(out_dir / "log.csv", index=False)

@@ -7,7 +7,7 @@ import pandas as pd
 
 from imitation.decoding.models import MODEL_NAMES, load_named_model
 from imitation.decoding.schedule import SHIFTS, TAUS, choose_schedule, evaluate_schedule, search_grid
-from imitation.decoding.sweep import _git_commit, _hardware_label
+from imitation.runinfo import git_commit, hardware_label
 from imitation.metric.implied_elo import human_line
 
 
@@ -28,7 +28,7 @@ def main() -> None:
     dev = pd.read_parquet(data_dir / "calib_dev.parquet").to_dict(orient="records")
     test = pd.read_parquet(data_dir / "calib_test.parquet").to_dict(orient="records")
     model = load_named_model(args.model, data_dir, args.device)
-    meta = {"model": args.model, "seed": args.seed, "git_commit": _git_commit(), "hardware": _hardware_label(model.device)}
+    meta = {"model": args.model, "seed": args.seed, "git_commit": git_commit(), "hardware": hardware_label(model.device)}
 
     t0 = time.perf_counter()
     grid = search_grid(
