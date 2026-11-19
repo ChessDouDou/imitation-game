@@ -7,8 +7,8 @@ venv/
 .ipynb_checkpoints/
 
 # Data, weights, caches (shared Drive only, never in git)
-data/
-checkpoints/
+/data/
+/checkpoints/
 *.pt
 *.pth
 *.safetensors

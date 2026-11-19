@@ -4,6 +4,7 @@ from imitation.decoding.generate import (
     generate_moves,
     load_allie,
     position_to_game,
+    predict_game_moves,
     select_move_from_logits,
     timed_generate_moves,
 )
