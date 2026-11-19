@@ -1,6 +1,6 @@
 # Project plan (Nov 13 to Dec 10)
 
-What needs to be done and when. Ownership is not decided yet.
+What needs to be done and when. Ownership is not decided yet. Last updated Wed Nov 18.
 
 ## Milestones
 | Date | Deliverable | Weight |
@@ -11,26 +11,43 @@ What needs to be done and when. Ownership is not decided yet.
 | Fri Dec 4, 6:50-10pm | Poster session (all attend, 9 min talk + 3 min Q&A) | |
 | Thu Dec 10, 11:59pm | Final exec summary, 5-6 pp, and code upload | 32.5% + 10% |
 Internal deadline for every deliverable: submit by 6pm on the due date. No grace days.
-Other conflicts: Quiz 5 Mon Nov 16, Thanksgiving Thu Nov 26, Quiz 6 Mon Nov 30.
+Other conflicts: Thanksgiving Thu Nov 26, Quiz 6 Mon Nov 30.
 
-## Week 1: midway (Nov 13-20)
-Promised in the proposal for Nov 20. "Done" means a merged PR and a CSV in `results/`.
-1. Allie replication table
-2. Stockfish cache and implied-Elo fit
-3. RQ1 implied-Elo curves for Allie and Maia-2, greedy and sampling
-4. Global temperature and top-p sweeps
-5. GRPO running on the 124M model (fallback: loop runs on a small subset, no tuned result)
+## Status (Nov 18)
+| Piece | Status |
+|---|---|
+| Repo, setup, push block, Colab bootstrap | Done |
+| Allie replication (`scripts/eval_movematch.py`) | Done: medium 55.57% vs paper 55.7%; small 54.4% (`results/`) |
+| Calibration positions (`scripts/make_calib_positions.py`) | Done: 1k dev + 1k test per bin from Allie's test split |
+| Win%, move loss, blunders (`metric/winprob.py`) | Done |
+| Stockfish cache script (`scripts/precompute_stockfish.py`) | Code done; full run not started |
+| Implied Elo (`metric/implied_elo.py`) | Done: balanced positions only, least-squares fit |
+| Allie + Maia-2 decoding, RQ1 script (`scripts/eval_calibration.py`) | Code done; smoke-tested only |
+| Global temperature/top-p sweep (`scripts/run_global_sweep.py`) | Code done; needs the cache |
+| GRPO + LoRA (`train/grpo.py`) | Not started |
+| Midway write-up | Not started |
 
-| Day | Replication and data | Strength metric | Decoding and GRPO |
-|---|---|---|---|
-| Fri 13 | Everyone: clone, Python 3.11 env. Shared Drive folder with Allie weights + test split | | |
-| Sat 14 | `allie_test.py`, move-match on 1k positions | `winprob.py` + tests; `precompute_stockfish.py`, time 100 positions | `generate_moves` (greedy, temperature, top-p), ms/move timing |
-| Sun 15 | `calib_positions.py` dev/test splits, **due noon** (blocks the cache) | Start full cache run overnight | Sweep script on a stub cache |
-| Mon 16 | Full Allie move-match run (target 55.7%) | `implied_elo.py` + tests (pair-program) | Global sweeps on dev once cache lands |
-| Tue 17 | Maia-2 Blitz in `generate_moves` | RQ1 runs and calibration plot | GRPO loop on 124M (`train/grpo.py`) |
-| Wed 18 | Replication table | RQ1 figure | Sweep figure, GRPO smoke run |
-| Thu 19 | Full draft in Overleaf; all three read all of it | | |
-| Fri 20 | Fix review issues, run the checklist below, submit by 6pm | | |
+## Open decision: cache size
+Noise in implied Elo falls as 1/sqrt(positions); Stockfish time grows with positions.
+| Option | Positions | Time on an M5 (8 workers) |
+|---|---|---|
+| A. 1k per bin, 1e5 nodes per legal move (spec) | 16k | about 3.5 h |
+| B. 2.5k per bin (up to 3 positions per player-game), one MultiPV search at 1e6 nodes | 40k | about 2.5 h |
+| C. 2.5k per bin, 1e5 nodes per legal move | 40k | about 8 h |
+
+## Midway (Nov 18-20)
+| When | Work |
+|---|---|
+| Wed 18 night | Decide cache size, start the full cache run overnight; upload `imitation-game-data` to the shared Drive |
+| Thu 19 morning | RQ1 on test: implied Elo per bin for Allie-small, Allie-medium, Maia-2, greedy vs sampling, with the human noise floor; calibration plot |
+| Thu 19 | Global sweeps on dev; GRPO reward from the cache and a smoke run on Allie-small (fallback: loop design only) |
+| Thu 19 | Full draft in Overleaf; all three read all of it |
+| Fri 20 | Fix review issues, run the checklist below, submit by 6pm |
+
+Changes from the proposal to state in the midway: calibration positions from Allie's test split
+instead of a 2023 Lichess month; 1k (or 2.5k) positions per bin instead of 5k; Stockfish 19
+instead of 17; implied Elo on balanced positions only, fit with a least-squares line; Maia-2
+conditions identically for all ratings >= 2000.
 
 ### Midway checklist (handout 2.3 + rubric)
 - [ ] Course template, title box with 3 names + Andrew emails, 3-4 pp excluding refs, no appendix
@@ -83,9 +100,12 @@ the most important"); 9 Conclusion; 10 Compute thought-experiment ($1,000).
 ## Risks
 | Risk | Fallback |
 |---|---|
-| Calibration month download too large or slow | Stream the dump and stop once each bin has enough positions |
-| Stockfish cache slower than 2-5 hours | Fewer positions per bin, or lower node limit; record it in the research log |
-| Allie needs Python 3.11, Colab ships 3.12 | Run Allie on the PC or a 3.11 Colab runtime |
+| Cache not done by Thu morning | Run RQ1 on the dev or partial cache; state the size in the midway |
+| Implied Elo too noisy to separate methods | Report the human noise floor; add positions (more per game) or a 2023 Lichess month |
+| Allie needs Python 3.11, Colab ships 3.12 | Colab installs Allie with `--ignore-requires-python`; or run on the Mac/PC |
 | GRPO not running by Nov 20 | Midway reports the loop design and a smoke run; tuned results in week 2 |
 | GRPO does not move strength | Decoding results plus analysis is still a complete project |
-| Replication numbers don't match | Report the gap and likely causes; mismatches are acceptable |
+| Replication numbers don't match | Done: matched within 0.13 points |
+
+`docs/proposal.pdf` is the submitted proposal, compiled from Overleaf on Nov 18 (last source edit
+Nov 4); the date line shows the compile date because the source uses `\today`.

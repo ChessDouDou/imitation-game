@@ -15,7 +15,7 @@ fine-tuning) close that strength gap while staying human-like.
 | `notebooks/` | Analysis, plots, and the Colab bootstrap |
 | `tests/` | Unit tests (metric code on hand-checked positions) |
 | `results/` | Small CSVs of final numbers used in reports |
-| `docs/` | Hours, research, AI-use, and compute logs |
+| `docs/` | Plan, submitted proposal (`proposal.pdf`), hours, research, AI-use, and compute logs |
 | `third_party/allie/` | Allie (submodule, upstream code, not ours) |
 
 Data, model weights, checkpoints, and the Stockfish cache are **not** in git. They live in the
