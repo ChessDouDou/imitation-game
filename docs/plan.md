@@ -1,6 +1,6 @@
 # Project plan (Nov 13 to Dec 10)
 
-What needs to be done and when. Ownership is not decided yet. Last updated Wed Nov 18.
+What needs to be done and when. Ownership is not decided yet. Last updated Thu Nov 19.
 
 ## Milestones
 | Date | Deliverable | Weight |
@@ -32,6 +32,24 @@ Other conflicts: Thanksgiving Thu Nov 26, Quiz 6 Mon Nov 30.
 | **RQ2 results, Allie-small** (`results/rq2_*_allie-small.csv`) | Done Nov 19 2:34am: test calibration error 58 (expected) / 62 (sampled) vs 178 (T=1) and 394 (greedy); top bin capped at about 2360 (ceiling). Medium and Maia-2 in week 2 |
 | Round-robin Bradley-Terry check (`eval/roundrobin.py`, `scripts/run_roundrobin.py`) | Code done: batched bot games from real test-game openings, both colors, Bradley-Terry ratings; smoke-tested (18 games, 48 s). No Stockfish needed |
 | Midway write-up | Not started |
+
+## Results still to commit (owner: Andrew, by Thu Nov 19)
+The overnight pipeline wrote these on Andrew's Mac; only RQ1 is in git. One PR, Jeffrey reviews.
+- [ ] Check `$DATA_DIR/logs/pipeline.log` for FAILED steps and rerun only those
+- [ ] Rerun RQ1 for bootstrap intervals (about 15 min), then `scripts/make_figures.py`
+- [ ] RQ2, Allie-small: `results/rq2_grid_dev_allie-small.csv`, `results/rq2_test_allie-small.csv`
+- [ ] Global sweep: `results/global_sweep_dev.csv`
+- [ ] RQ3, both GRPO checkpoints: `results/rq3_calibration.csv`
+- [ ] Figures and tables: `results/figures/`
+- [ ] Both GRPO `log.csv` files (or the `human_kl` and `ref_kl` columns in the PR), to see whether
+  the sampled G = 8 run was stable
+- [ ] Compute-log rows for each run
+- [ ] Upload `imitation-game-data` to the shared Drive (the folder is empty, so nobody else can
+  run anything)
+
+Review checks: RQ2 test calibration error between the noise floor (65) and T=1 (178), with the
+expected and sampled columns in rough agreement; GRPO `human_kl` falls and `ref_kl` stays small;
+RQ3 move-match against T=1; every CSV has `git_commit`, seed, and hardware.
 
 ## Decisions log
 | Date | Decision | Why |
