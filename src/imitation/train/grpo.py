@@ -55,6 +55,15 @@ def lora_state(model: AllieModel) -> dict[str, torch.Tensor]:
     return {n: p.detach().cpu().clone() for n, p in model.model.named_parameters() if "lora_" in n}
 
 
+def load_lora(model: AllieModel, state: Mapping[str, torch.Tensor], rank: int, alpha: int) -> None:
+    add_lora(model, rank, alpha)
+    result = model.model.load_state_dict(dict(state), strict=False)
+    missing = [n for n in result.missing_keys if "lora_" in n]
+    if missing or result.unexpected_keys:
+        raise ValueError(f"LoRA weights do not match the model: {missing[:3]} {result.unexpected_keys[:3]}")
+    model.model.to(model.device)
+
+
 def move_buckets(positions: Sequence[Mapping[str, Any]], cache: pd.DataFrame) -> list[torch.Tensor]:
     loss = cache.set_index(["position_id", "move_uci"])["loss"].to_dict()
     out = []
@@ -209,7 +218,7 @@ def train(
 
         if step % cfg.eval_every == 0 or step == cfg.steps:
             row = run_eval(step)
-            row["train_loss"] = float(loss)
+            row["train_loss"] = float(loss.detach())
             log.append(row)
             if row["human_kl"] < best_kl:
                 best_kl, best_state = row["human_kl"], lora_state(model)

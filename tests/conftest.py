@@ -15,6 +15,10 @@ from imitation.decoding import AllieModel, position_to_game
 
 @pytest.fixture
 def tiny_allie() -> AllieModel:
+    return make_tiny_allie()
+
+
+def make_tiny_allie() -> AllieModel:
     torch.manual_seed(0)
     tokenizer = UCITokenizer(max_length=64)
     cfg = GPT2Config(vocab_size=len(tokenizer), n_positions=64, n_embd=32, n_layer=2, n_head=2)

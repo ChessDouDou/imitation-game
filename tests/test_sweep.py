@@ -59,7 +59,10 @@ def test_run_global_sweep_with_stub_cache_and_csv_roundtrip(tiny_allie, tmp_path
         batch_size=2,
         seed=0,
         config_name="test-sweep",
+        extra_elo_fns={"shifted": lambda p, m, c: {k: v + 100 for k, v in stub_implied_elo(p, m, c).items()}},
     )
+    assert (df["shifted_elo_1100"] == df["elo_1100"] + 100).all()
+    assert "shifted_cal_error" in df.columns
 
     assert len(df) == 5
     assert list(df["strategy"]) == ["greedy", "temperature", "temperature", "top_p", "top_p"]

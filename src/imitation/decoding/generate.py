@@ -60,6 +60,14 @@ class AllieModel:
         return out
 
 
+def default_device() -> str:
+    if torch.cuda.is_available():
+        return "cuda"
+    if torch.backends.mps.is_available():
+        return "mps"
+    return "cpu"
+
+
 def load_allie(
     config_path: str | Path,
     checkpoint_path: str | Path,
@@ -72,7 +80,7 @@ def load_allie(
     model_cfg["use_pretrained"] = False
     model = initialize_model(tokenizer, **model_cfg)
 
-    dev = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
+    dev = torch.device(device or default_device())
     ckpt = torch.load(str(checkpoint_path), map_location=dev)
     model.load_state_dict(ckpt["model"])
     model.to(dev)

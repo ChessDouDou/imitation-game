@@ -84,6 +84,7 @@ def run_global_sweep(
     batch_size: int = 32,
     seed: int = 0,
     config_name: str = "global_sweep",
+    extra_elo_fns: Mapping[str, ImpliedEloFn] | None = None,
 ) -> pd.DataFrame:
     configs = build_global_configs(
         temperatures=temperatures,
@@ -129,6 +130,11 @@ def run_global_sweep(
             row[f"elo_{k}"] = elo
         for k, match in sorted(per_bin_match.items()):
             row[f"match_{k}"] = match
+        for name, fn in (extra_elo_fns or {}).items():
+            extra = fn(positions, moves, cache)
+            row[f"{name}_cal_error"] = compute_calibration_error(extra)
+            for k, elo in sorted(extra.items()):
+                row[f"{name}_elo_{k}"] = elo
         rows.append(row)
 
     return pd.DataFrame(rows)
