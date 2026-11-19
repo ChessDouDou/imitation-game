@@ -52,9 +52,16 @@ def plot_series(ax, ks, values, style: dict) -> None:
     )
 
 
+def plot_band(ax, ks, row: pd.Series, color: str) -> None:
+    lo, hi = [f"ci_lo_elo_{k}" for k in ks], [f"ci_hi_elo_{k}" for k in ks]
+    if all(c in row.index and pd.notna(row[c]) for c in lo + hi):
+        ax.fill_between(ks, [row[c] for c in lo], [row[c] for c in hi], color=color, alpha=0.15, linewidth=0)
+
+
 def plot_reference(ax, ks, human: pd.Series | None, cols) -> None:
     ax.plot(ks, ks, color=AXIS, linewidth=1, linestyle=":", label="target (implied = k)")
     if human is not None:
+        plot_band(ax, ks, human, MUTED)
         ax.plot(ks, [human[c] for _, c in cols], color=MUTED, linewidth=2, label="humans (noise floor)")
 
 
@@ -87,6 +94,8 @@ def human_row(df: pd.DataFrame) -> pd.Series | None:
 
 
 def calibration_figure(df: pd.DataFrame, out: Path, prefix: str = "") -> None:
+    if prefix:
+        df = df.drop(columns=[c for c in df.columns if c.startswith("ci_")])
     cols = elo_columns(df, prefix)
     ks = [k for k, _ in cols]
     configs = [c for c in df["config"].unique() if c != "human"]
@@ -94,6 +103,7 @@ def calibration_figure(df: pd.DataFrame, out: Path, prefix: str = "") -> None:
     for ax, config in zip(axes, configs):
         plot_reference(ax, ks, human_row(df), cols)
         for _, row in df[df["config"] == config].iterrows():
+            plot_band(ax, ks, row, STYLES[row["strategy"]]["color"])
             plot_series(ax, ks, [row[c] for _, c in cols], STYLES[row["strategy"]])
         label_panel(ax, config, ks, "implied Elo" if ax is axes[0] else None)
     save(fig, axes, out)
@@ -106,6 +116,7 @@ def rq2_figure(rq1: pd.DataFrame, rq2: dict[str, pd.DataFrame], out: Path) -> No
     for ax, (model, sched) in zip(axes, rq2.items()):
         plot_reference(ax, ks, human_row(rq1), cols)
         for _, row in rq1[rq1["config"] == model].iterrows():
+            plot_band(ax, ks, row, STYLES[row["strategy"]]["color"])
             plot_series(ax, ks, [row[c] for _, c in cols], STYLES[row["strategy"]])
         sched = sched.sort_values("k")
         plot_series(ax, sched["k"], sched["implied_elo_sampled"], STYLES["schedule"])

@@ -8,9 +8,13 @@ import pandas as pd
 from imitation.decoding import run_global_sweep, save_sweep_results
 from imitation.decoding.models import MODEL_NAMES, load_grpo_checkpoint, load_named_model, read_yaml
 from imitation.decoding.sweep import compute_calibration_error
-from imitation.metric.implied_elo import implied_elo
+from imitation.metric.implied_elo import implied_elo, implied_elo_quantile
 
-EXTRA_ELO_FNS = {"blunder": functools.partial(implied_elo, stat="blunder_rate")}
+EXTRA_ELO_FNS = {
+    "blunder": functools.partial(implied_elo, stat="blunder_rate"),
+    "ci_lo": functools.partial(implied_elo_quantile, q=0.025),
+    "ci_hi": functools.partial(implied_elo_quantile, q=0.975),
+}
 
 
 def human_row(positions: list[dict], cache: pd.DataFrame, split: str) -> dict:
@@ -62,6 +66,7 @@ def main() -> None:
         frames.append(df)
 
     out = pd.concat(frames, ignore_index=True)
+    out = out.drop(columns=[c for c in out.columns if c.startswith("ci_") and c.endswith("cal_error")])
     save_sweep_results(out, args.output)
     elo_cols = [c for c in out.columns if c.startswith("elo_")]
     show = ["config", "strategy", "temperature", "cal_error", "blunder_cal_error", "move_match", *elo_cols]

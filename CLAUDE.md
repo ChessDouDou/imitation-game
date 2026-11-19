@@ -100,7 +100,10 @@ No grace days on project work. Late: 1-5 days = 90/75/55/30/0%.
   **Headline statistic: mean Win% loss.** Blunder rate is reported as a secondary metric
   (`blunder_*` columns). **Calibration error** = mean over bins of |implied Elo - k|. The
   `human` row (humans' own moves through the same line) is the noise floor; report it with
-  every result.
+  every result. **Uncertainty:** 95% bootstrap intervals per bin (`implied_elo_quantile`,
+  `ci_lo_*`/`ci_hi_*` columns): resample positions within each bin, human and model moves
+  together, refit the human line every draw. If more than 2.5% of draws give a non-decreasing
+  human line the interval is reported as undefined (NaN), because the data cannot pin the line.
 - **Decoding (RQ2):** per bin, grid-search tau in {0 (greedy), 0.3, ..., 2.0} and g(k) in k +/- 600
   (step 100) on dev; choose the config with the smallest |implied Elo - k| using **expected** loss
   under the policy (exact over legal moves via the cache, no sampling noise), ties broken by
