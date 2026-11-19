@@ -1,6 +1,7 @@
 import pandas as pd
 import pytest
 import torch
+from conftest import make_tiny_allie
 
 from imitation.decoding import position_to_game
 from imitation.train.grpo import (
@@ -10,6 +11,8 @@ from imitation.train.grpo import (
     bucket_mass,
     is_val,
     kl_to_reference,
+    load_lora,
+    lora_state,
     move_buckets,
     policy_gradient_loss,
     policy_log_probs,
@@ -45,6 +48,29 @@ def test_lora_is_a_noop_at_init_and_only_lora_trains(tiny_allie) -> None:
     trainable = [n for n, p in tiny_allie.model.named_parameters() if p.requires_grad]
     assert trainable and all("lora_" in n for n in trainable)
     assert len(params) == len(trainable)
+
+
+def test_saved_lora_reloads_into_a_fresh_model(tiny_allie) -> None:
+    positions, _ = make_data()
+    add_lora(tiny_allie, rank=4, alpha=8)
+    for name, param in tiny_allie.model.named_parameters():
+        if "lora_" in name:
+            param.data.normal_(std=0.5)
+    trained = [logp.detach() for logp in policy_log_probs(tiny_allie, positions)]
+    state = lora_state(tiny_allie)
+
+    fresh = make_tiny_allie()
+    base = [logp.detach() for logp in policy_log_probs(fresh, positions)]
+    load_lora(fresh, state, rank=4, alpha=8)
+    reloaded = [logp.detach() for logp in policy_log_probs(fresh, positions)]
+    assert any(not torch.allclose(b, t, atol=1e-3) for b, t in zip(base, trained))
+    for r, t in zip(reloaded, trained):
+        assert torch.allclose(r, t, atol=1e-5)
+
+    with pytest.raises(RuntimeError, match="size mismatch"):
+        load_lora(make_tiny_allie(), state, rank=8, alpha=8)
+    with pytest.raises(ValueError):
+        load_lora(make_tiny_allie(), {}, rank=4, alpha=8)
 
 
 def test_move_buckets_follow_legal_move_order() -> None:
