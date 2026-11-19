@@ -47,7 +47,11 @@ Other conflicts: Thanksgiving Thu Nov 26, Quiz 6 Mon Nov 30.
 | open | Who writes which midway section | Team decision |
 
 ## Midway (Nov 19-20)
-Commands (from the repo root, `DATA_DIR` set, conda env `imitation`):
+**Overnight pipeline:** `scripts/run_midway.sh` waits for `sf_cache_v1.parquet`, then runs RQ1, RQ2
+(Allie-small), the global sweep, both GRPO runs, RQ3, and the figures in order. Progress is in
+`$DATA_DIR/logs/pipeline.log`, each step's output in `$DATA_DIR/logs/<step>.log`. Started Nov 18
+at 11:30pm; expected done around 4:30-5am Nov 19. Results land in `results/` (commit them by PR
+after review). The commands it runs, for re-running one step by hand:
 ```bash
 python scripts/eval_calibration.py --split test                    # RQ1 -> results/rq1_calibration.csv
 python scripts/run_global_sweep.py --positions $DATA_DIR/calib_dev.parquet --output results/global_sweep_dev.csv
