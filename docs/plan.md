@@ -21,7 +21,7 @@ All midway experiments are done and committed; what is left for the midway is th
 | Allie replication (`scripts/eval_movematch.py`) | Done: medium 55.57% vs paper 55.7%; small 54.4% (`results/`) |
 | Calibration positions (`scripts/make_calib_positions.py`) | Done: 2.5k dev + 2.5k test per bin, up to 3 per player-game |
 | Win%, move loss, blunders (`metric/winprob.py`) | Done |
-| Stockfish cache v1 (`scripts/precompute_stockfish.py`) | Done Nov 19 1:15am: 40k positions, 1.30M moves, 2 h 46 min; validated (research log). Not yet on the shared Drive |
+| Stockfish cache v1 (`scripts/precompute_stockfish.py`) | Done Nov 19 1:15am: 40k positions, 1.30M moves, 2 h 46 min; validated (research log). On the shared Drive |
 | Implied Elo (`metric/implied_elo.py`) | Done: balanced positions, least-squares line, mean loss + blunder rate, 95% bootstrap intervals (in the RQ1/RQ3 CSVs and figures) |
 | Allie + Maia-2 decoding (`decoding/`) | Done; Maia-2 matches its own inference to 1e-4 |
 | RQ1/RQ3 eval (`scripts/eval_calibration.py`) | Done: human noise-floor row, blunder columns, `--grpo_configs` for LoRA checkpoints |
@@ -45,7 +45,7 @@ The overnight pipeline wrote these on Andrew's Mac. Committed one PR per result 
 - [x] Figures and tables: `results/figures/` (#31)
 - [x] Both GRPO logs: `results/grpo-allie-small_log.csv`, `results/grpo-allie-small-exact_log.csv` (#30)
 - [x] Compute-log rows for each run
-- [ ] Upload the files we generated to the shared Drive (about 37MB): `calib_dev.parquet`,
+- [x] Upload the files we generated to the shared Drive (about 37MB, done Nov 19): `calib_dev.parquet`,
   `calib_test.parquet`, `sf_cache_v1.parquet`, `checkpoints/`. Public weights and data come from
   `scripts/fetch_data.py`, so the 5GB of model files do not need to go on Drive
 
@@ -90,7 +90,7 @@ python scripts/make_figures.py                                     # results/fig
 | When | Work |
 |---|---|
 | Wed 18 night | Done: cache, RQ1, RQ2, global sweep, GRPO x2, RQ3, figures |
-| Thu 19 | Split sections; full draft in Overleaf from `results/figures/` and the logs; all three read all of it. Upload the generated files (37MB, see checklist) to the shared Drive; fill in hours in `docs/hours.md` |
+| Thu 19 | Split sections; full draft in Overleaf from `results/figures/` and the logs; all three read all of it. Generated files are on the shared Drive; fill in hours in `docs/hours.md` |
 | Fri 20 | Fix review issues, run the checklist below, submit by 6pm |
 
 Changes from the proposal to state in the midway: calibration positions from Allie's test split
@@ -159,7 +159,7 @@ the most important"); 9 Conclusion; 10 Compute thought-experiment ($1,000).
 | Implied Elo too noisy to separate methods | Resolved: noise floor 65 Elo, 95% intervals 140-315 wide per bin; headline gaps are well outside them |
 | Allie needs Python 3.11, Colab ships 3.12 | Colab installs Allie with `--ignore-requires-python`; or run on the Mac/PC |
 | GRPO does not move strength | Partly happened: GRPO lifts T=1 at the top bins but not the greedy ceiling. Week 2 tries RQ2 on the GRPO model, medium, and per-bin reward weighting; decoding results plus analysis are a complete project either way |
-| Only Andrew's Mac has the generated data | Upload the 37MB of generated files to the shared Drive; everything else comes from `scripts/fetch_data.py` |
+| Only Andrew's Mac has the generated data | Resolved Nov 19: generated files on the shared Drive; everything else comes from `scripts/fetch_data.py` |
 | Replication numbers don't match | Resolved: matched within 0.13 points |
 
 `docs/proposal.pdf` is the submitted proposal, compiled from Overleaf on Nov 18 (last source edit
