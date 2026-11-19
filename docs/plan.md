@@ -27,7 +27,7 @@ Other conflicts: Thanksgiving Thu Nov 26, Quiz 6 Mon Nov 30.
 | Global temperature/top-p sweep (`scripts/run_global_sweep.py`) | Code done; needs the cache |
 | GRPO + LoRA (`train/`, `scripts/train_grpo.py`) | Code done; runs on real Allie-small on MPS (~2.5 s/step); needs the cache |
 | Figures (`scripts/make_figures.py`) | Done: calibration figure (+ blunder version), replication LaTeX table |
-| RQ2 per-bin tau(k), g(k) search | Not started (week 2) |
+| RQ2 per-bin tau(k), g(k) search (`decoding/schedule.py`, `scripts/run_decoding_search.py`) | Code done: 9 temperatures x 13 shifts per bin on dev, chosen on expected loss, reported on test; smoke-tested (~2.5 min on 800 positions) |
 | Round-robin Bradley-Terry check | Not started (week 2) |
 | Midway write-up | Not started |
 
@@ -40,6 +40,7 @@ Other conflicts: Thanksgiving Thu Nov 26, Quiz 6 Mon Nov 30.
 | Nov 18 | Headline statistic mean Win% loss; blunder rate secondary | Mean loss uses every move; blunders are rare, so noisier per bin |
 | Nov 18 | GRPO for the midway: sampled G = 8 (headline) and exact (ablation), both on Allie-small; medium in week 2 | Small is ~4x faster; exact isolates the effect of sampling noise |
 | Nov 18 | RQ2 keeps the per-bin grid over tau(k) and g(k) on dev, reported on test | As proposed; simplest to explain |
+| Nov 18 | RQ2 selects on **expected** loss under the policy (exact over legal moves, from the cache), not on one sampled move per position; test reports both | Sampled selection over 117 configs per bin picked lucky noise (winner's curse, research log) |
 | Nov 18 | Keep a small bot round-robin (Bradley-Terry) in week 2 | Only check that GRPO is not gaming the shared Stockfish metric |
 | Nov 18 | Drop the Maia-2 replication | Needs the 12.9GB Dec 2019 dump; the Allie replication meets the course requirement |
 | Nov 18 | Mac runs the cache and small-model runs; Andrew's PC runs medium GRPO | Mac is free tonight; medium needs the 5080 |
@@ -50,6 +51,7 @@ Commands (from the repo root, `DATA_DIR` set, conda env `imitation`):
 ```bash
 python scripts/eval_calibration.py --split test                    # RQ1 -> results/rq1_calibration.csv
 python scripts/run_global_sweep.py --positions $DATA_DIR/calib_dev.parquet --output results/global_sweep_dev.csv
+python scripts/run_decoding_search.py --model allie-small         # RQ2 -> results/rq2_*_allie-small.csv
 python scripts/train_grpo.py --config configs/grpo_small.yaml      # sampled G=8
 python scripts/train_grpo.py --config configs/grpo_small_exact.yaml  # exact ablation
 python scripts/eval_calibration.py --models --grpo_configs configs/grpo_small.yaml configs/grpo_small_exact.yaml --output results/rq3_calibration.csv
