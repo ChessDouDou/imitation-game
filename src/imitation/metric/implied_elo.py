@@ -7,6 +7,14 @@ import pandas as pd
 from imitation.metric.winprob import BLUNDER_LOSS
 
 Stat = Literal["mean_loss", "blunder_rate"]
+MAX_ABS_CP = 300
+
+
+def balanced_positions(
+    positions: Sequence[Mapping[str, Any]], cache: pd.DataFrame, max_abs_cp: int = MAX_ABS_CP
+) -> np.ndarray:
+    best = cache.groupby("position_id")["cp"].max()
+    return np.array([abs(best[p["position_id"]]) <= max_abs_cp for p in positions])
 
 
 def lookup_losses(
@@ -48,6 +56,9 @@ def implied_elo(
     cache: pd.DataFrame,
     stat: Stat = "mean_loss",
 ) -> dict[int, float]:
+    keep = balanced_positions(positions, cache)
+    positions = [p for p, k in zip(positions, keep) if k]
+    moves = [m for m, k in zip(moves, keep) if k]
     human_losses = lookup_losses(positions, [p["human_move"] for p in positions], cache)
     slope, intercept = fit_elo_map(bin_stats(positions, human_losses, stat))
     model = bin_stats(positions, lookup_losses(positions, moves, cache), stat)

@@ -1,9 +1,10 @@
 import pandas as pd
 import pytest
 
-from imitation.metric.implied_elo import bin_stats, fit_elo_map, implied_elo, lookup_losses
+from imitation.metric.implied_elo import balanced_positions, bin_stats, fit_elo_map, implied_elo, lookup_losses
 
 LOSSES = {"best": 0.0, "ok": 4.0, "bad": 30.0}
+CPS = {"best": 50, "ok": -20, "bad": -400}
 HUMAN = {
     1100: ["bad", "ok", "best", "best", "best"],
     1300: ["ok", "ok", "ok", "ok", "ok"],
@@ -17,8 +18,18 @@ def make_data() -> tuple[list[dict], pd.DataFrame]:
         for i, move in enumerate(human_moves):
             pid = f"{k}-{i}"
             positions.append({"position_id": pid, "target_elo": k, "human_move": move})
-            rows += [{"position_id": pid, "move_uci": m, "loss": loss} for m, loss in LOSSES.items()]
+            rows += [{"position_id": pid, "move_uci": m, "loss": LOSSES[m], "cp": CPS[m]} for m in LOSSES]
     return positions, pd.DataFrame(rows)
+
+
+def test_decided_positions_are_dropped() -> None:
+    positions, cache = make_data()
+    decided = {"position_id": "decided", "target_elo": 1100, "human_move": "best"}
+    cache = pd.concat([cache, pd.DataFrame([{"position_id": "decided", "move_uci": "best", "loss": 0.0, "cp": 900}])])
+    keep = balanced_positions([*positions, decided], cache)
+    assert keep[:-1].all() and not keep[-1]
+    with_decided = implied_elo([*positions, decided], [p["human_move"] for p in positions] + ["best"], cache)
+    assert with_decided == implied_elo(positions, [p["human_move"] for p in positions], cache)
 
 
 def test_bin_stats_mean_loss_and_blunder_rate() -> None:
