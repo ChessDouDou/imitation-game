@@ -13,41 +13,60 @@ What needs to be done and when. Ownership is not decided yet. Last updated Wed N
 Internal deadline for every deliverable: submit by 6pm on the due date. No grace days.
 Other conflicts: Thanksgiving Thu Nov 26, Quiz 6 Mon Nov 30.
 
-## Status (Nov 18)
+## Status (Wed Nov 18, late)
 | Piece | Status |
 |---|---|
 | Repo, setup, push block, Colab bootstrap | Done |
 | Allie replication (`scripts/eval_movematch.py`) | Done: medium 55.57% vs paper 55.7%; small 54.4% (`results/`) |
-| Calibration positions (`scripts/make_calib_positions.py`) | Done: 1k dev + 1k test per bin from Allie's test split |
+| Calibration positions (`scripts/make_calib_positions.py`) | Done: 2.5k dev + 2.5k test per bin, up to 3 per player-game |
 | Win%, move loss, blunders (`metric/winprob.py`) | Done |
-| Stockfish cache script (`scripts/precompute_stockfish.py`) | Code done; full run not started |
-| Implied Elo (`metric/implied_elo.py`) | Done: balanced positions only, least-squares fit |
-| Allie + Maia-2 decoding, RQ1 script (`scripts/eval_calibration.py`) | Code done; smoke-tested only |
+| Stockfish cache v1 (`scripts/precompute_stockfish.py`) | **Running** on the Mac (40k positions, MultiPV 1e6, ~0.26 s/position, done ~2am Nov 19); log in `$DATA_DIR/sf_cache_v1.log` |
+| Implied Elo (`metric/implied_elo.py`) | Done: balanced positions, least-squares line, mean loss + blunder rate |
+| Allie + Maia-2 decoding (`decoding/`) | Done; Maia-2 matches its own inference to 1e-4 |
+| RQ1/RQ3 eval (`scripts/eval_calibration.py`) | Done: human noise-floor row, blunder columns, `--grpo_configs` for LoRA checkpoints; smoke-tested |
 | Global temperature/top-p sweep (`scripts/run_global_sweep.py`) | Code done; needs the cache |
-| GRPO + LoRA (`train/grpo.py`, `scripts/train_grpo.py`) | Code done, unit-tested on a tiny model; needs the cache for a real run |
+| GRPO + LoRA (`train/`, `scripts/train_grpo.py`) | Code done; runs on real Allie-small on MPS (~2.5 s/step); needs the cache |
+| Figures (`scripts/make_figures.py`) | Done: calibration figure (+ blunder version), replication LaTeX table |
+| RQ2 per-bin tau(k), g(k) search | Not started (week 2) |
+| Round-robin Bradley-Terry check | Not started (week 2) |
 | Midway write-up | Not started |
 
-## Open decision: cache size
-Noise in implied Elo falls as 1/sqrt(positions); Stockfish time grows with positions.
-| Option | Positions | Time on an M5 (8 workers) |
+## Decisions log
+| Date | Decision | Why |
 |---|---|---|
-| A. 1k per bin, 1e5 nodes per legal move (spec) | 16k | about 3.5 h |
-| B. 2.5k per bin (up to 3 positions per player-game), one MultiPV search at 1e6 nodes | 40k | about 2.5 h |
-| C. 2.5k per bin, 1e5 nodes per legal move | 40k | about 8 h |
+| Nov 18 | Calibration positions from Allie's held-out 2022 test split, not a 2023 Lichess month | Already blitz, held out from Allie's training, 45MB instead of tens of GB |
+| Nov 18 | Cache option B: 2.5k positions per bin per split (up to 3 per player-game), one MultiPV search at 1e6 nodes | Noise floor falls as 1/sqrt(n); B gives 2.5x the positions of the spec setting in less time. Humans and models are scored with the same settings either way |
+| Nov 18 | Implied Elo on balanced positions (\|best cp\| <= 300), least-squares line across bins | Win% saturates in decided positions; isotonic fit extrapolated wildly on noisy bins (research log) |
+| Nov 18 | Headline statistic mean Win% loss; blunder rate secondary | Mean loss uses every move; blunders are rare, so noisier per bin |
+| Nov 18 | GRPO for the midway: sampled G = 8 (headline) and exact (ablation), both on Allie-small; medium in week 2 | Small is ~4x faster; exact isolates the effect of sampling noise |
+| Nov 18 | RQ2 keeps the per-bin grid over tau(k) and g(k) on dev, reported on test | As proposed; simplest to explain |
+| Nov 18 | Keep a small bot round-robin (Bradley-Terry) in week 2 | Only check that GRPO is not gaming the shared Stockfish metric |
+| Nov 18 | Drop the Maia-2 replication | Needs the 12.9GB Dec 2019 dump; the Allie replication meets the course requirement |
+| Nov 18 | Mac runs the cache and small-model runs; Andrew's PC runs medium GRPO | Mac is free tonight; medium needs the 5080 |
+| open | Who writes which midway section | Team decision |
 
-## Midway (Nov 18-20)
+## Midway (Nov 19-20)
+Commands (from the repo root, `DATA_DIR` set, conda env `imitation`):
+```bash
+python scripts/eval_calibration.py --split test                    # RQ1 -> results/rq1_calibration.csv
+python scripts/run_global_sweep.py --positions $DATA_DIR/calib_dev.parquet --output results/global_sweep_dev.csv
+python scripts/train_grpo.py --config configs/grpo_small.yaml      # sampled G=8
+python scripts/train_grpo.py --config configs/grpo_small_exact.yaml  # exact ablation
+python scripts/eval_calibration.py --models --grpo_configs configs/grpo_small.yaml configs/grpo_small_exact.yaml --output results/rq3_calibration.csv
+python scripts/make_figures.py                                     # results/figures/
+```
 | When | Work |
 |---|---|
-| Wed 18 night | Decide cache size, start the full cache run overnight; upload `imitation-game-data` to the shared Drive |
-| Thu 19 morning | RQ1 on test: implied Elo per bin for Allie-small, Allie-medium, Maia-2, greedy vs sampling, with the human noise floor; calibration plot |
-| Thu 19 | Global sweeps on dev; GRPO reward from the cache and a smoke run on Allie-small (fallback: loop design only) |
-| Thu 19 | Full draft in Overleaf; all three read all of it |
+| Wed 18 night | Cache run (in progress); upload `imitation-game-data` to the shared Drive |
+| Thu 19 morning | RQ1 on test and the calibration figure; start both GRPO runs (~40 min each on the Mac) |
+| Thu 19 | Global sweeps on dev; RQ3 eval of both GRPO checkpoints; full draft in Overleaf; all three read all of it |
 | Fri 20 | Fix review issues, run the checklist below, submit by 6pm |
 
 Changes from the proposal to state in the midway: calibration positions from Allie's test split
-instead of a 2023 Lichess month; 1k (or 2.5k) positions per bin instead of 5k; Stockfish 19
-instead of 17; implied Elo on balanced positions only, fit with a least-squares line; Maia-2
-conditions identically for all ratings >= 2000.
+instead of a 2023 Lichess month; 2.5k positions per bin instead of 5k (one MultiPV search per
+position instead of a search per move); Stockfish 19 instead of 17; implied Elo on balanced
+positions only, fit with a least-squares line, mean loss headline with blunder rate secondary;
+Maia-2 conditions identically for all ratings >= 2000; Maia-2 replication dropped.
 
 ### Midway checklist (handout 2.3 + rubric)
 - [ ] Course template, title box with 3 names + Andrew emails, 3-4 pp excluding refs, no appendix

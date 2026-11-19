@@ -38,6 +38,10 @@ Allie goes in with `--no-deps` because it pins `torch==2.2.2`, which conflicts w
 
 On Colab, run `notebooks/colab_bootstrap.ipynb` first.
 
+## Where things stand
+`docs/plan.md` has the current status, the decisions log, what is left, and the commands to run
+each experiment. `docs/research-log.md` has what we found and why the method changed.
+
 ## Workflow
 - One branch per task (`name/short-topic`), small PRs, one teammate reviews before merge.
 - One GitHub Issue per task with an assignee and due date.
