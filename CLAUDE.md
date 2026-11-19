@@ -197,8 +197,10 @@ Data formats:
 - Keep code simple and readable; no speculative abstractions. Run `pytest` before opening a PR.
 
 ## Compute
-- Andrew's Mac (Apple M5, 32GB, MPS): replication, the Stockfish cache, smoke runs. Models load
-  on MPS by default (`load_allie` picks CUDA, then MPS, then CPU).
+- Andrew's Mac (Apple M5, 32GB, MPS): ran the replication, the Stockfish cache, and every midway
+  experiment (`scripts/run_midway.sh`, about 3.5 h for all of them). Models load on MPS by
+  default (`load_allie` picks CUDA, then MPS, then CPU). Long runs: launch detached under
+  `caffeinate -i` and keep the lid open.
 - Andrew's PC (RTX 5080 16GB, Ryzen 9800X3D, 32GB RAM): medium GRPO runs. Coordinate use in the
   group chat. Blackwell (sm_120) needs torch built with CUDA 12.8+ (torch 2.8 from Maia-2 is fine).
 - Colab (each member has their own account) for short jobs and sweeps. Colab ships Python 3.12;

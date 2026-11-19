@@ -42,6 +42,12 @@ On Colab, run `notebooks/colab_bootstrap.ipynb` first.
 `docs/plan.md` has the current status, the decisions log, what is left, and the commands to run
 each experiment. `docs/research-log.md` has what we found and why the method changed.
 
+## Results
+Every number comes from a CSV in `results/` (each records git commit, seed, and hardware).
+`python scripts/make_figures.py` rebuilds the figures and LaTeX tables in `results/figures/` from
+those CSVs: calibration curves with 95% intervals, RQ2 and RQ3 comparisons, round-robin
+ratings, `replication_table.tex`, and `results_table.tex`.
+
 ## Workflow
 - One branch per task (`name/short-topic`), small PRs, one teammate reviews before merge.
 - Every experiment run logs config, seed, git commit, hardware, and wall time.

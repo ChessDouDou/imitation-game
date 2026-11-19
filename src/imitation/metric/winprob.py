@@ -25,7 +25,3 @@ def move_losses(cp_after: Mapping[str, int]) -> dict[str, float]:
 def centipawn_losses(cp_after: Mapping[str, int]) -> dict[str, int]:
     best = max(cp_after.values())
     return {move: best - cp for move, cp in cp_after.items()}
-
-
-def is_blunder(loss: float) -> bool:
-    return loss >= BLUNDER_LOSS
