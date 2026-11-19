@@ -24,7 +24,7 @@ Other conflicts: Thanksgiving Thu Nov 26, Quiz 6 Mon Nov 30.
 | Implied Elo (`metric/implied_elo.py`) | Done: balanced positions only, least-squares fit |
 | Allie + Maia-2 decoding, RQ1 script (`scripts/eval_calibration.py`) | Code done; smoke-tested only |
 | Global temperature/top-p sweep (`scripts/run_global_sweep.py`) | Code done; needs the cache |
-| GRPO + LoRA (`train/grpo.py`) | Not started |
+| GRPO + LoRA (`train/grpo.py`, `scripts/train_grpo.py`) | Code done, unit-tested on a tiny model; needs the cache for a real run |
 | Midway write-up | Not started |
 
 ## Open decision: cache size
