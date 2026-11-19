@@ -147,6 +147,7 @@ No grace days on project work. Late: 1-5 days = 90/75/55/30/0%.
 | GRPO + LoRA (RQ3) | `train/reward.py`, `train/grpo.py` | `scripts/train_grpo.py` |
 | Figures and tables | | `scripts/make_figures.py` |
 | Run metadata (git commit, hardware) | `runinfo.py` | |
+| Download public weights and data into `DATA_DIR` | | `scripts/fetch_data.py` |
 | Overnight midway pipeline | | `scripts/run_midway.sh` |
 All paths under `src/imitation/`. Shared interfaces: every model wrapper has
 `legal_logits(positions, elo_shift) -> [(legal_moves, logits)]`;
