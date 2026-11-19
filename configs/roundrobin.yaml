@@ -1,0 +1,15 @@
+name: roundrobin-allie-small
+seed: 0
+n_openings: 10
+opening_plies: 6
+max_plies: 300
+batch_size: 64
+bots:
+  - {name: small-1100-greedy, model: allie-small, k: 1100, temperature: 0}
+  - {name: small-1500-greedy, model: allie-small, k: 1500, temperature: 0}
+  - {name: small-1900-greedy, model: allie-small, k: 1900, temperature: 0}
+  - {name: small-2300-greedy, model: allie-small, k: 2300, temperature: 0}
+  - {name: small-1100-t1, model: allie-small, k: 1100, temperature: 1.0}
+  - {name: small-1500-t1, model: allie-small, k: 1500, temperature: 1.0}
+  - {name: small-1900-t1, model: allie-small, k: 1900, temperature: 1.0}
+  - {name: small-2300-t1, model: allie-small, k: 2300, temperature: 1.0}
