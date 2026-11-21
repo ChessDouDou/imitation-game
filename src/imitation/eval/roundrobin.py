@@ -1,5 +1,6 @@
 import itertools
 import math
+import random
 from collections import defaultdict
 from dataclasses import dataclass
 from typing import Any, Sequence
@@ -114,3 +115,21 @@ def bradley_terry(games: Sequence[dict[str, Any]], anchor_mean: float = 0.0, ite
     ratings = {n: 400.0 * math.log10(s) for n, s in strength.items()}
     shift = anchor_mean - sum(ratings.values()) / len(ratings)
     return {n: r + shift for n, r in ratings.items()}
+
+
+def bootstrap_intervals(
+    games: Sequence[dict[str, Any]], anchor_mean: float = 0.0, n_boot: int = 200, seed: int = 0, iters: int = 200
+) -> dict[str, tuple[float, float]]:
+    """95% intervals for each rating, resampling whole games with replacement."""
+    rng = random.Random(seed)
+    draws = defaultdict(list)
+    for _ in range(n_boot):
+        sample = rng.choices(games, k=len(games))
+        for name, rating in bradley_terry(sample, anchor_mean, iters).items():
+            draws[name].append(rating)
+    return {name: _quantiles(values) for name, values in draws.items()}
+
+
+def _quantiles(values: list[float]) -> tuple[float, float]:
+    values = sorted(values)
+    return values[int(0.025 * (len(values) - 1))], values[int(round(0.975 * (len(values) - 1)))]

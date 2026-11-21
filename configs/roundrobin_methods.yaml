@@ -4,16 +4,21 @@ n_openings: 10
 opening_plies: 6
 max_plies: 300
 batch_size: 64
+n_boot: 200
 bots:
   - {name: greedy-1100, model: allie-small, k: 1100, temperature: 0}
-  - {name: greedy-1700, model: allie-small, k: 1700, temperature: 0}
-  - {name: greedy-2300, model: allie-small, k: 2300, temperature: 0}
   - {name: t1-1100, model: allie-small, k: 1100, temperature: 1.0}
-  - {name: t1-1700, model: allie-small, k: 1700, temperature: 1.0}
-  - {name: t1-2300, model: allie-small, k: 2300, temperature: 1.0}
   - {name: schedule-1100, model: allie-small, k: 1100, schedule: results/rq2_test_allie-small.csv}
-  - {name: schedule-1700, model: allie-small, k: 1700, schedule: results/rq2_test_allie-small.csv}
-  - {name: schedule-2300, model: allie-small, k: 2300, schedule: results/rq2_test_allie-small.csv}
   - {name: grpo-1100, grpo_config: configs/grpo_small.yaml, k: 1100, temperature: 1.0}
-  - {name: grpo-1700, grpo_config: configs/grpo_small.yaml, k: 1700, temperature: 1.0}
+  - {name: greedy-1500, model: allie-small, k: 1500, temperature: 0}
+  - {name: t1-1500, model: allie-small, k: 1500, temperature: 1.0}
+  - {name: schedule-1500, model: allie-small, k: 1500, schedule: results/rq2_test_allie-small.csv}
+  - {name: grpo-1500, grpo_config: configs/grpo_small.yaml, k: 1500, temperature: 1.0}
+  - {name: greedy-1900, model: allie-small, k: 1900, temperature: 0}
+  - {name: t1-1900, model: allie-small, k: 1900, temperature: 1.0}
+  - {name: schedule-1900, model: allie-small, k: 1900, schedule: results/rq2_test_allie-small.csv}
+  - {name: grpo-1900, grpo_config: configs/grpo_small.yaml, k: 1900, temperature: 1.0}
+  - {name: greedy-2300, model: allie-small, k: 2300, temperature: 0}
+  - {name: t1-2300, model: allie-small, k: 2300, temperature: 1.0}
+  - {name: schedule-2300, model: allie-small, k: 2300, schedule: results/rq2_test_allie-small.csv}
   - {name: grpo-2300, grpo_config: configs/grpo_small.yaml, k: 2300, temperature: 1.0}

@@ -38,6 +38,11 @@ Never run code on the login node. Submit batch jobs from `~/logs` (output lands 
 cd ~/logs
 sbatch --job-name=grpo-medium --time=12:00:00 ~/imitation-game/scripts/delta/run.slurm \
   python scripts/train_grpo.py --config configs/grpo_medium.yaml
+# methods round-robin (independent check), small and medium in parallel
+sbatch --job-name=rr-small --time=04:00:00 ~/imitation-game/scripts/delta/run.slurm \
+  python scripts/run_roundrobin.py --config configs/roundrobin_methods.yaml
+sbatch --job-name=rr-medium --time=08:00:00 ~/imitation-game/scripts/delta/run.slurm \
+  python scripts/run_roundrobin.py --config configs/roundrobin_methods_medium.yaml
 squeue -u $USER          # PD = waiting, R = running
 scancel <jobid>
 ```

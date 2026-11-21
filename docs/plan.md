@@ -33,7 +33,7 @@ Midway submitted on Phigrade Nov 20. Next: round-robin with tuned and GRPO bots,
 | Figures (`scripts/make_figures.py`) | Done and built from the final CSVs (Nov 19 5:27am) in `results/figures/`: calibration with 95% bands (+ blunder version), RQ2 calibration and schedule, RQ3 calibration, round-robin ratings, `replication_table.tex`, `results_table.tex`. Ready for the midway |
 | RQ2 per-bin tau(k), g(k) search (`decoding/schedule.py`, `scripts/run_decoding_search.py`) | Code done: 9 temperatures x 13 shifts per bin on dev, chosen on expected loss, reported on test |
 | **RQ2 results, Allie-small** (`results/rq2_*_allie-small.csv`) | Done Nov 19 2:34am: test calibration error 58 (expected) / 62 (sampled) vs 178 (T=1) and 394 (greedy); top bin capped at about 2360 (ceiling). Medium and Maia-2 in week 2 |
-| Round-robin Bradley-Terry check (`eval/roundrobin.py`, `scripts/run_roundrobin.py`) | Done for Allie-small greedy vs T=1 at 4 k (560 games, `results/roundrobin-allie-small_*.csv`): ratings rise only ~150-200 Elo across a 1200 Elo range of k. Methods round-robin (schedule, GRPO bots) is week 2 |
+| Round-robin Bradley-Terry check (`eval/roundrobin.py`, `scripts/run_roundrobin.py`) | Done for Allie-small greedy vs T=1 at 4 k (560 games, `results/roundrobin-allie-small_*.csv`): ratings rise only ~150-200 Elo across a 1200 Elo range of k. Methods round-robin (greedy, T=1, RQ2 schedule, GRPO at k = 1100, 1500, 1900, 2300; 16 bots, 2,400 games each, 95% bootstrap intervals) ready for small and medium: `configs/roundrobin_methods.yaml`, `roundrobin_methods_medium.yaml` |
 | Midway write-up | **Submitted Nov 20** (Overleaf `midway.tex`): 4 pages plus references, 0 errors and 0 warnings |
 
 ## Results still to commit (owner: Andrew, by Thu Nov 19)
@@ -122,8 +122,9 @@ Maia-2 conditions identically for all ratings >= 2000; Maia-2 replication droppe
 ## Week 2: methods (Nov 21-27)
 Ready to run on Delta (`docs/delta.md`, one `sbatch scripts/delta/run.slurm ...` per job, in
 parallel): `configs/grpo_medium.yaml` (batch 32; an A40 has 48GB, so 64 also fits), `scripts/run_decoding_search.py --model allie-medium` and `--model maia2-blitz`, and
-`configs/roundrobin_methods.yaml` (greedy vs T=1 vs RQ2 schedule vs GRPO bots at k = 1100, 1700,
-2300; needs `results/rq2_test_allie-small.csv` and the GRPO checkpoint).
+`configs/roundrobin_methods.yaml` and `roundrobin_methods_medium.yaml` (greedy vs T=1 vs RQ2 schedule
+vs GRPO bots at k = 1100, 1500, 1900, 2300, matching the midway's Table 2; needs the RQ2 test CSVs
+and the GRPO checkpoints).
 | Work | Done when |
 |---|---|
 | Fit tau(k) and g(k) per bin on dev, evaluate on test (RQ2) | RQ2 table filled |

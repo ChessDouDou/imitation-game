@@ -17,6 +17,8 @@ STYLES = {
     "greedy": {"color": "#2a78d6", "marker": "o", "label": "greedy"},
     "temperature": {"color": "#eb6834", "marker": "s", "label": "sampling (T=1)"},
     "schedule": {"color": "#1baf7a", "marker": "^", "label": "per-bin tau(k), g(k)"},
+    "grpo": {"color": "#eda100", "marker": "D", "label": "GRPO (T=1)"},
+    "grpo+schedule": {"color": "#e87ba4", "marker": "v", "label": "GRPO + tau(k), g(k)"},
 }
 PAPER_MOVE_MATCH = {"allie-medium": 55.7}
 
@@ -143,10 +145,13 @@ def roundrobin_figure(ratings: pd.DataFrame, out: Path) -> None:
     ax = axes[0]
     ks = sorted(ratings["k"].unique())
     ax.plot(ks, ks, color=AXIS, linewidth=1, linestyle=":", label="target (rating = k)")
-    for tau, group in ratings.groupby("temperature"):
-        style = STYLES["greedy"] if tau == 0 else STYLES["temperature"] if tau == 1 else STYLES["schedule"]
-        group = group.sort_values("k")
-        plot_series(ax, group["k"], group["rating"], {**style, "label": style["label"] if tau in (0, 1) else f"T={tau}"})
+    if "method" not in ratings:
+        ratings = ratings.assign(method=["greedy" if t == 0 else "temperature" for t in ratings["temperature"]])
+    for method in [m for m in STYLES if m in set(ratings["method"])]:
+        group = ratings[ratings["method"] == method].sort_values("k")
+        if "ci_lo" in group:
+            ax.fill_between(group["k"], group["ci_lo"], group["ci_hi"], color=STYLES[method]["color"], alpha=0.15, linewidth=0)
+        plot_series(ax, group["k"], group["rating"], STYLES[method])
     label_panel(ax, "bot round-robin (Bradley-Terry)", ks, "relative rating")
     save(fig, axes, out)
 
