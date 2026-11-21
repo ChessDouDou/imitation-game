@@ -1,0 +1,28 @@
+stage,run,hardware,wall_time_s,detail
+move-match replication,allie_medium,Apple M5 (MPS),1120.6,18239 games
+move-match replication,allie_small,Apple M5 (MPS),279.7,18239 games
+global sweep (dev),allie-small-global-sweep,Apple M5 (MPS),2832.748392710011,16 settings
+test eval,allie-small greedy,Apple M5 (MPS),203.02241704100743,20000 positions
+test eval,allie-small temperature,Apple M5 (MPS),197.90805504198943,20000 positions
+test eval,allie-medium greedy,Apple M5 (MPS),625.5764423340006,20000 positions
+test eval,allie-medium temperature,Apple M5 (MPS),609.804988332995,20000 positions
+test eval,maia2-blitz greedy,Apple M5 (MPS),11.072018624996415,20000 positions
+test eval,maia2-blitz temperature,Apple M5 (MPS),11.154991874995176,20000 positions
+test eval,grpo-allie-small greedy,Apple M5 (MPS),229.98425637499895,20000 positions
+test eval,grpo-allie-small temperature,Apple M5 (MPS),229.90927862499663,20000 positions
+test eval,grpo-allie-small-exact greedy,Apple M5 (MPS),228.95595458299795,20000 positions
+test eval,grpo-allie-small-exact temperature,Apple M5 (MPS),229.0913658750069,20000 positions
+test eval,grpo-allie-medium greedy,NVIDIA A40,130.725860489998,20000 positions
+test eval,grpo-allie-medium temperature,NVIDIA A40,131.75666099600494,20000 positions
+"per-bin search (dev grid, then test)",allie-medium,NVIDIA A40,1621.6057235009505,8 bins
+"per-bin search (dev grid, then test)",allie-small,Apple M5 (MPS),2979.0045668749954,8 bins
+"per-bin search (dev grid, then test)",grpo-allie-small-exact,NVIDIA A40,853.6740346120205,8 bins
+"per-bin search (dev grid, then test)",maia2-blitz,NVIDIA A40,351.9133724530693,8 bins
+GRPO training,grpo-allie-medium-seed1,NVIDIA A100-SXM4-40GB,481.8003281080164,"1000 steps, best val KL at 1000"
+GRPO training,grpo-allie-medium-seed2,NVIDIA A100-SXM4-40GB,482.5178716669325,"1000 steps, best val KL at 500"
+GRPO training,grpo-allie-medium,NVIDIA A40,580.3649674439803,"1000 steps, best val KL at 600"
+GRPO training,grpo-allie-small-exact,Apple M5 (MPS),1940.39827783301,"1000 steps, best val KL at 1000"
+GRPO training,grpo-allie-small-seed1,NVIDIA A100-SXM4-40GB,325.7727497979067,"1000 steps, best val KL at 500"
+GRPO training,grpo-allie-small-seed2,NVIDIA A100-SXM4-40GB,325.01159714499954,"1000 steps, best val KL at 600"
+GRPO training,grpo-allie-small,Apple M5 (MPS),1953.3660674160055,"1000 steps, best val KL at 1000"
+round-robin,roundrobin-allie-small,Apple M5 (MPS),540.1459017079906,"560 games, 8 bots"

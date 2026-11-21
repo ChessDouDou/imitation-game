@@ -285,6 +285,78 @@ def tradeoff_figure(points: pd.DataFrame, noise_floor: float | None, out: Path) 
     save(fig, axes, out)
 
 
+HARDWARE = {"mps": "Apple M5 (MPS)"}
+RUN_COLORS = {"seed 0": "#2a78d6", "seed 1": "#eb6834", "seed 2": "#1baf7a", "exact, seed 0": "#eda100"}
+
+
+def grpo_run(config: str) -> tuple[str, str]:
+    """grpo-allie-small-seed1 -> (allie-small, seed 1); grpo-allie-small-exact -> (allie-small, exact, seed 0)."""
+    name = config.removeprefix("grpo-")
+    model, _, seed = name.partition("-seed")
+    if model.endswith("-exact"):
+        return model.removesuffix("-exact"), "exact, seed 0"
+    return model, f"seed {seed or 0}"
+
+
+def timing_rows(results: Path) -> pd.DataFrame:
+    """Wall time and hardware of every logged run, as each script recorded them."""
+    rows = []
+    for path in sorted(results.glob("*_movematch.csv")):
+        d = pd.read_csv(path).iloc[0]
+        rows.append(("move-match replication", path.stem.removesuffix("_movematch"), d["hardware"], d["wall_time_s"], f"{d['n_games']} games"))
+    sweep = results / "global_sweep_dev.csv"
+    if sweep.exists():
+        d = pd.read_csv(sweep)
+        rows.append(("global sweep (dev)", d["config"].iloc[0], d["hardware"].iloc[0], d["wall_time_s"].sum(), f"{len(d)} settings"))
+    for name in ("rq1_calibration", "rq3_calibration", "rq3_seeds"):
+        path = results / f"{name}.csv"
+        if path.exists():
+            for _, d in pd.read_csv(path).dropna(subset=["wall_time_s"]).iterrows():
+                rows.append(("test eval", f"{d['config']} {d['strategy']}", d["hardware"], d["wall_time_s"], f"{d['n_positions']} positions"))
+    for path in sorted(results.glob("rq2_test_*.csv")):
+        d = pd.read_csv(path)
+        rows.append(("per-bin search (dev grid, then test)", d["model"].iloc[0], d["hardware"].iloc[0], d["wall_time_s"].iloc[0], f"{len(d)} bins"))
+    for path in sorted(results.glob("grpo-*_log.csv")):
+        log = pd.read_csv(path)
+        best = int(log.loc[log["human_kl"].idxmin(), "step"])
+        rows.append(("GRPO training", log["config"].iloc[0], log["hardware"].iloc[0], log["wall_time_s"].iloc[0], f"{log['step'].max()} steps, best val KL at {best}"))
+    for path in sorted(results.glob("*_ratings.csv")):
+        d = pd.read_csv(path)
+        rows.append(("round-robin", d["config"].iloc[0], d["hardware"].iloc[0], d["wall_time_s"].iloc[0], f"{d['n_games'].iloc[0]} games, {len(d)} bots"))
+    out = pd.DataFrame(rows, columns=["stage", "run", "hardware", "wall_time_s", "detail"])
+    return out.assign(hardware=out["hardware"].replace(HARDWARE))
+
+
+def timing_table(rows: pd.DataFrame, out: Path) -> None:
+    lines = [r"\begin{tabular}{lllrl}", r"\toprule", r"Stage & Run & Hardware & Minutes & Detail \\", r"\midrule"]
+    for _, row in rows.iterrows():
+        lines.append(f"{row['stage']} & {row['run']} & {row['hardware']} & {row['wall_time_s'] / 60:.1f} & {row['detail']} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    out.write_text("\n".join(lines) + "\n")
+
+
+def convergence_figure(logs: dict[str, pd.DataFrame], out: Path) -> None:
+    """Validation KL(q_k || p_k) over GRPO steps, one panel per model, one line per run; the dot
+    marks the kept checkpoint (lowest validation KL)."""
+    runs = {config: grpo_run(config) for config in logs}
+    models = list(dict.fromkeys(model for model, _ in runs.values()))
+    fig, axes = new_figure(len(models))
+    for ax, model in zip(axes, models):
+        for config, (run_model, run) in sorted(runs.items(), key=lambda item: item[1][1]):
+            if run_model != model:
+                continue
+            log, color = logs[config], RUN_COLORS[run]
+            ax.plot(log["step"], log["human_kl"], color=color, linewidth=2, label=run)
+            best = log.loc[log["human_kl"].idxmin()]
+            ax.scatter([best["step"]], [best["human_kl"]], color=color, s=40, edgecolors=SURFACE, linewidths=1, zorder=3)
+        ax.set_title(model, color=INK, fontsize=10)
+        ax.set_xlabel("GRPO step", color=INK_2, fontsize=9)
+        if ax is axes[0]:
+            ax.set_ylabel(r"validation KL($q_k \| p_k$)", color=INK_2, fontsize=9)
+    axes[0].set_ylim(bottom=0)
+    save(fig, axes, out)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build report figures and tables from results/ CSVs.")
     parser.add_argument("--results", default="results")
@@ -335,6 +407,16 @@ def main() -> None:
         human = human_row(rq1)
         tradeoff_figure(points, None if human is None else human["cal_error"], out_dir / "tradeoff.pdf")
         print(f"wrote {out_dir / 'tradeoff.pdf'} and tradeoff.csv")
+
+    logs = {p.stem.removesuffix("_log"): pd.read_csv(p) for p in sorted(results.glob("grpo-*_log.csv"))}
+    if logs:
+        convergence_figure(logs, out_dir / "grpo_convergence.pdf")
+        print(f"wrote {out_dir / 'grpo_convergence.pdf'}")
+
+    timing = timing_rows(results)
+    timing.to_csv(out_dir / "timing.csv", index=False)
+    timing_table(timing, out_dir / "timing.tex")
+    print(f"wrote {out_dir / 'timing.csv'} and timing.tex")
 
     frames = [pd.read_csv(p) for p in (calib, rq3) if p.exists()]
     if frames or rq2:

@@ -23,8 +23,8 @@ new results, code overview, timeline, and research log.
 | 9 Conclusion | | new |
 | 10 Compute thought-experiment ($1,000; rubric says $450, cover both) | `docs/compute-log.md`, midway section 7 | final GPU-hour totals |
 
-Timing the rubric asks for: GRPO training time to convergence (`checkpoints/*/log.csv` wall times),
-eval time on test (compute log), and hardware specs (M5 and A40).
+Timing the rubric asks for (`results/figures/timing.tex` and `grpo_convergence.pdf`, built from the CSVs): GRPO training time to convergence (`checkpoints/*/log.csv` wall times),
+eval time on test, and hardware specs (M5, A40, A100).
 
 ## Poster (PDF due Wed Dec 2, 11:59pm; session Fri Dec 4, 6:50-10pm, all attend)
 Course template (Google Slides or PowerPoint, links in the project CLAUDE.md): a 3x1 header with
