@@ -127,6 +127,8 @@ vs GRPO bots at k = 1100, 1500, 1900, 2300, matching the midway's Table 2; needs
 and the GRPO checkpoints). GRPO seeds 1 and 2 for small and medium: `configs/grpo_{small,medium}_seed{1,2}.yaml`,
 evaluated into `results/rq3_seeds.csv`; `make_figures.py` writes `grpo_seeds.{csv,tex}` (mean and sd
 over seeds) and a round-robin table with intervals per ratings file (commands in `docs/delta.md`).
+Move-match vs calibration error for every method: `results/figures/tradeoff.{pdf,csv}` (done from current
+results; tuned bots beat T=1 on both axes for every model).
 | Work | Done when |
 |---|---|
 | Fit tau(k) and g(k) per bin on dev, evaluate on test (RQ2) | RQ2 table filled |

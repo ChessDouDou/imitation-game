@@ -1,0 +1,7 @@
+base,strategy,n_seeds,cal_error,cal_error_sd,top_elo,top_elo_sd
+grpo-allie-medium,greedy,1,397.4602841232924,,2451.452700315953,
+grpo-allie-medium,temperature,1,116.53246850700424,,2198.565008811398,
+grpo-allie-small,greedy,1,381.6775274535741,,2353.3098981459016,
+grpo-allie-small,temperature,1,153.52975199317163,,2119.088331849019,
+grpo-allie-small-exact,greedy,1,374.3183635923269,,2347.026825307059,
+grpo-allie-small-exact,temperature,1,130.26420433786922,,2210.816375327154,

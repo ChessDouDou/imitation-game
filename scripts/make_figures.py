@@ -248,6 +248,43 @@ def roundrobin_table(ratings: pd.DataFrame, out: Path) -> None:
     out.write_text("\n".join(lines) + "\n")
 
 
+def tradeoff_points(rq1: pd.DataFrame, rq3: pd.DataFrame | None, rq2: dict[str, pd.DataFrame]) -> pd.DataFrame:
+    """Calibration error (expected loss for schedules, as in the RQ2 selection) against move-match
+    of the moves actually played, one point per model and method on the test split."""
+    points = []
+    for _, row in rq1[rq1["config"] != "human"].iterrows():
+        points.append((row["config"], row["strategy"], row["cal_error"], row["move_match"]))
+    if rq3 is not None:
+        for _, row in rq3[(rq3["strategy"] == "temperature") & rq3["config"].isin("grpo-" + rq1["config"])].iterrows():
+            points.append((row["config"].removeprefix("grpo-"), "grpo", row["cal_error"], row["move_match"]))
+    for name, sched in rq2.items():
+        model = name.removeprefix("grpo-").removesuffix("-exact")
+        method = "grpo+schedule" if name.startswith("grpo-") else "schedule"
+        points.append((model, method, (sched["implied_elo"] - sched["k"]).abs().mean(), sched["move_match_sampled"].mean()))
+    return pd.DataFrame(points, columns=["model", "method", "cal_error", "move_match"])
+
+
+def tradeoff_figure(points: pd.DataFrame, noise_floor: float | None, out: Path) -> None:
+    models = list(dict.fromkeys(points["model"]))
+    fig, axes = new_figure(len(models))
+    for ax, model in zip(axes, models):
+        if noise_floor is not None:
+            ax.axvline(noise_floor, color=MUTED, linewidth=1, linestyle="--", label="noise floor")
+        for method in [m for m in STYLES if m in set(points["method"])]:
+            p = points[(points["model"] == model) & (points["method"] == method)]
+            style = STYLES[method]
+            ax.scatter(
+                p["cal_error"], 100 * p["move_match"], color=style["color"], marker=style["marker"], s=40,
+                edgecolors=SURFACE, linewidths=1, label=style["label"], zorder=3,
+            )
+        ax.set_xlim(left=0)
+        ax.set_title(model, color=INK, fontsize=10)
+        ax.set_xlabel("calibration error (Elo)", color=INK_2, fontsize=9)
+        if ax is axes[0]:
+            ax.set_ylabel("move-match (%)", color=INK_2, fontsize=9)
+    save(fig, axes, out)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build report figures and tables from results/ CSVs.")
     parser.add_argument("--results", default="results")
@@ -291,6 +328,13 @@ def main() -> None:
         if "ci_lo" in ratings:
             roundrobin_table(ratings, out_dir / f"{path.stem}.tex")
             print(f"wrote {out_dir / path.stem}.tex")
+
+    if rq1 is not None:
+        points = tradeoff_points(rq1, pd.read_csv(rq3) if rq3.exists() else None, rq2)
+        points.to_csv(out_dir / "tradeoff.csv", index=False)
+        human = human_row(rq1)
+        tradeoff_figure(points, None if human is None else human["cal_error"], out_dir / "tradeoff.pdf")
+        print(f"wrote {out_dir / 'tradeoff.pdf'} and tradeoff.csv")
 
     frames = [pd.read_csv(p) for p in (calib, rq3) if p.exists()]
     if frames or rq2:

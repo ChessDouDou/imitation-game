@@ -46,3 +46,30 @@ def test_roundrobin_table_marks_missing_targets(tmp_path: Path) -> None:
     text = (tmp_path / "t.tex").read_text()
     assert "greedy & 1771 [1700, 1841] & 1919 [1850, 1990]" in text
     assert "GRPO (T=1) & -- & 1800 [1750, 1850]" in text
+
+
+def test_tradeoff_points_take_one_point_per_model_and_method() -> None:
+    rq1 = pd.DataFrame(
+        [
+            {"config": "human", "strategy": "human", "cal_error": 65.0, "move_match": float("nan")},
+            {"config": "allie-small", "strategy": "greedy", "cal_error": 394.0, "move_match": 0.54},
+            {"config": "allie-small", "strategy": "temperature", "cal_error": 177.0, "move_match": 0.42},
+        ]
+    )
+    rq3 = pd.DataFrame(
+        [
+            {"config": "grpo-allie-small", "strategy": "greedy", "cal_error": 380.0, "move_match": 0.55},
+            {"config": "grpo-allie-small", "strategy": "temperature", "cal_error": 154.0, "move_match": 0.44},
+            {"config": "grpo-allie-small-exact", "strategy": "temperature", "cal_error": 130.0, "move_match": 0.44},
+        ]
+    )
+    sched = pd.DataFrame({"k": [1100, 2500], "implied_elo": [1150.0, 2400.0], "move_match_sampled": [0.4, 0.5]})
+    points = make_figures.tradeoff_points(rq1, rq3, {"allie-small": sched, "grpo-allie-small-exact": sched})
+    got = {(r.model, r.method): (r.cal_error, r.move_match) for r in points.itertuples()}
+    assert got == {
+        ("allie-small", "greedy"): (394.0, 0.54),
+        ("allie-small", "temperature"): (177.0, 0.42),
+        ("allie-small", "grpo"): (154.0, 0.44),
+        ("allie-small", "schedule"): (75.0, 0.45),
+        ("allie-small", "grpo+schedule"): (75.0, 0.45),
+    }
