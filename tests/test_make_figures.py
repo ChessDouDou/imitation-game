@@ -73,3 +73,27 @@ def test_tradeoff_points_take_one_point_per_model_and_method() -> None:
         ("allie-small", "schedule"): (75.0, 0.45),
         ("allie-small", "grpo+schedule"): (75.0, 0.45),
     }
+
+
+def test_grpo_run_names_model_and_seed() -> None:
+    assert make_figures.grpo_run("grpo-allie-medium") == ("allie-medium", "seed 0")
+    assert make_figures.grpo_run("grpo-allie-small-seed2") == ("allie-small", "seed 2")
+    assert make_figures.grpo_run("grpo-allie-small-exact") == ("allie-small", "exact, seed 0")
+
+
+def test_timing_rows_report_wall_time_hardware_and_kept_step(tmp_path: Path) -> None:
+    pd.DataFrame(
+        {"step": [0, 100, 200], "human_kl": [0.02, 0.01, 0.015], "config": "grpo-allie-small-seed1",
+         "hardware": "NVIDIA A100-SXM4-40GB", "wall_time_s": 326.0}
+    ).to_csv(tmp_path / "grpo-allie-small-seed1_log.csv", index=False)
+    pd.DataFrame(
+        {"config": ["human", "allie-small"], "strategy": ["human", "greedy"], "hardware": [None, "mps"],
+         "wall_time_s": [None, 203.0], "n_positions": [20000, 20000]}
+    ).to_csv(tmp_path / "rq1_calibration.csv", index=False)
+    rows = make_figures.timing_rows(tmp_path).set_index("stage")
+    assert len(rows) == 2
+    grpo = rows.loc["GRPO training"]
+    assert grpo["hardware"] == "NVIDIA A100-SXM4-40GB"
+    assert grpo["detail"] == "200 steps, best val KL at 100"
+    test = rows.loc["test eval"]
+    assert (test["run"], test["hardware"], test["wall_time_s"]) == ("allie-small greedy", "Apple M5 (MPS)", 203.0)

@@ -1,0 +1,33 @@
+\begin{tabular}{lllrl}
+\toprule
+Stage & Run & Hardware & Minutes & Detail \\
+\midrule
+move-match replication & allie_medium & Apple M5 (MPS) & 18.7 & 18239 games \\
+move-match replication & allie_small & Apple M5 (MPS) & 4.7 & 18239 games \\
+global sweep (dev) & allie-small-global-sweep & Apple M5 (MPS) & 47.2 & 16 settings \\
+test eval & allie-small greedy & Apple M5 (MPS) & 3.4 & 20000 positions \\
+test eval & allie-small temperature & Apple M5 (MPS) & 3.3 & 20000 positions \\
+test eval & allie-medium greedy & Apple M5 (MPS) & 10.4 & 20000 positions \\
+test eval & allie-medium temperature & Apple M5 (MPS) & 10.2 & 20000 positions \\
+test eval & maia2-blitz greedy & Apple M5 (MPS) & 0.2 & 20000 positions \\
+test eval & maia2-blitz temperature & Apple M5 (MPS) & 0.2 & 20000 positions \\
+test eval & grpo-allie-small greedy & Apple M5 (MPS) & 3.8 & 20000 positions \\
+test eval & grpo-allie-small temperature & Apple M5 (MPS) & 3.8 & 20000 positions \\
+test eval & grpo-allie-small-exact greedy & Apple M5 (MPS) & 3.8 & 20000 positions \\
+test eval & grpo-allie-small-exact temperature & Apple M5 (MPS) & 3.8 & 20000 positions \\
+test eval & grpo-allie-medium greedy & NVIDIA A40 & 2.2 & 20000 positions \\
+test eval & grpo-allie-medium temperature & NVIDIA A40 & 2.2 & 20000 positions \\
+per-bin search (dev grid, then test) & allie-medium & NVIDIA A40 & 27.0 & 8 bins \\
+per-bin search (dev grid, then test) & allie-small & Apple M5 (MPS) & 49.7 & 8 bins \\
+per-bin search (dev grid, then test) & grpo-allie-small-exact & NVIDIA A40 & 14.2 & 8 bins \\
+per-bin search (dev grid, then test) & maia2-blitz & NVIDIA A40 & 5.9 & 8 bins \\
+GRPO training & grpo-allie-medium-seed1 & NVIDIA A100-SXM4-40GB & 8.0 & 1000 steps, best val KL at 1000 \\
+GRPO training & grpo-allie-medium-seed2 & NVIDIA A100-SXM4-40GB & 8.0 & 1000 steps, best val KL at 500 \\
+GRPO training & grpo-allie-medium & NVIDIA A40 & 9.7 & 1000 steps, best val KL at 600 \\
+GRPO training & grpo-allie-small-exact & Apple M5 (MPS) & 32.3 & 1000 steps, best val KL at 1000 \\
+GRPO training & grpo-allie-small-seed1 & NVIDIA A100-SXM4-40GB & 5.4 & 1000 steps, best val KL at 500 \\
+GRPO training & grpo-allie-small-seed2 & NVIDIA A100-SXM4-40GB & 5.4 & 1000 steps, best val KL at 600 \\
+GRPO training & grpo-allie-small & Apple M5 (MPS) & 32.6 & 1000 steps, best val KL at 1000 \\
+round-robin & roundrobin-allie-small & Apple M5 (MPS) & 9.0 & 560 games, 8 bots \\
+\bottomrule
+\end{tabular}
