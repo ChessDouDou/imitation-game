@@ -1,10 +1,11 @@
 import itertools
+import random
 
 import chess
 import pytest
 
 from imitation.decoding import DecodingConfig
-from imitation.eval.roundrobin import Bot, bradley_terry, play_games, round_robin_pairings
+from imitation.eval.roundrobin import Bot, bootstrap_intervals, bradley_terry, play_games, round_robin_pairings
 
 
 def expected_score(ra: float, rb: float) -> float:
@@ -27,6 +28,26 @@ def test_bradley_terry_even_results_give_equal_ratings() -> None:
     games += [{"white": "a", "black": "b", "result": 0.5}] * 3
     ratings = bradley_terry(games)
     assert ratings["a"] == pytest.approx(ratings["b"], abs=1e-6)
+
+
+def test_bootstrap_intervals_cover_the_estimate_and_shrink_with_games() -> None:
+    true = {"a": 0.0, "b": 200.0, "c": 450.0}
+    rng = random.Random(0)
+
+    def games(n: int) -> list[dict]:
+        out = []
+        for x, y in itertools.permutations(true, 2):
+            p = expected_score(true[x], true[y])
+            out += [{"white": x, "black": y, "result": float(rng.random() < p)} for _ in range(n)]
+        return out
+
+    few, many = games(20), games(400)
+    point = bradley_terry(few, anchor_mean=1000.0)
+    small, large = bootstrap_intervals(few, 1000.0, n_boot=100), bootstrap_intervals(many, 1000.0, n_boot=100)
+    for name in true:
+        assert small[name][0] <= point[name] <= small[name][1]
+        assert large[name][1] - large[name][0] < 0.5 * (small[name][1] - small[name][0])
+    assert large["a"][1] < large["b"][0] and large["b"][1] < large["c"][0]
 
 
 def make_bots(model) -> list[Bot]:

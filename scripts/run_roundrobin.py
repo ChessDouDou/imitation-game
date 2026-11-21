@@ -11,7 +11,7 @@ import pandas as pd
 from imitation.decoding import DecodingConfig
 from imitation.decoding.models import load_grpo_checkpoint, load_named_model, read_yaml
 from imitation.runinfo import git_commit, hardware_label
-from imitation.eval.roundrobin import Bot, bradley_terry, play_games, round_robin_pairings
+from imitation.eval.roundrobin import Bot, bootstrap_intervals, bradley_terry, play_games, round_robin_pairings
 
 
 def sample_openings(path: Path, n: int, plies: int, seed: int) -> list[str]:
@@ -19,6 +19,15 @@ def sample_openings(path: Path, n: int, plies: int, seed: int) -> list[str]:
         games = [json.loads(line)["moves-uci"].split() for line in f]
     openings = sorted({" ".join(g[:plies]) for g in games if len(g) > plies})
     return random.Random(seed).sample(openings, n)
+
+
+def method_label(spec: dict) -> str:
+    prefix = "grpo+" if "grpo_config" in spec else ""
+    if "schedule" in spec:
+        return prefix + "schedule"
+    if prefix:
+        return "grpo"
+    return "greedy" if float(spec["temperature"]) == 0 else "temperature"
 
 
 def build_bots(specs: list[dict], data_dir: Path, device: str | None) -> list[Bot]:
@@ -66,19 +75,26 @@ def main() -> None:
     wall_time_s = time.perf_counter() - t0
 
     by_name = {b.name: b for b in bots}
-    ratings = bradley_terry(games.to_dict(orient="records"), anchor_mean=float(np.mean([b.k for b in bots])))
+    methods = {spec["name"]: method_label(spec) for spec in cfg["bots"]}
+    records = games.to_dict(orient="records")
+    anchor = float(np.mean([b.k for b in bots]))
+    ratings = bradley_terry(records, anchor_mean=anchor)
+    intervals = bootstrap_intervals(records, anchor_mean=anchor, n_boot=cfg.get("n_boot", 200), seed=cfg["seed"])
     table = pd.DataFrame(
         [
             {
                 "bot": n,
                 "k": by_name[n].k,
+                "method": methods[n],
                 "temperature": 0.0 if by_name[n].decoding.strategy == "greedy" else by_name[n].decoding.temperature,
                 "shift": by_name[n].decoding.elo_shift,
                 "rating": r,
+                "ci_lo": intervals[n][0],
+                "ci_hi": intervals[n][1],
             }
             for n, r in ratings.items()
         ]
-    ).sort_values(["k", "bot"])
+    ).sort_values(["method", "k"])
     meta = {"config": cfg["name"], "seed": cfg["seed"], "git_commit": git_commit(), "hardware": hardware_label(bots[0].model.device)}
 
     out_dir = Path(args.out_dir)
