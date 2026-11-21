@@ -28,3 +28,7 @@ For the compute thought-experiment in the midway and final reports.
 | 2026-11-19 | Andrew | RQ2 search, Allie-medium | NCSA Delta, 1x A40 | 28 min | job 24207711 |
 | 2026-11-19 | Andrew | RQ2 search, Maia-2 | NCSA Delta, 1x A40 | 6 min | job 24207712 |
 | 2026-11-19 | Andrew | RQ2 search on GRPO-exact small | NCSA Delta, 1x A40 | 15 min | job 24207775 |
+| 2026-11-21 | Andrew | GRPO Allie-small, seed 1, 1000 steps | NCSA Delta, 1x A100 | 5 min (326 s training) | job 24295940 |
+| 2026-11-21 | Andrew | GRPO Allie-small, seed 2, 1000 steps | NCSA Delta, 1x A100 | 5 min (325 s training) | job 24295941 |
+| 2026-11-21 | Andrew | GRPO Allie-medium, seed 1, 1000 steps | NCSA Delta, 1x A100 | 8 min (482 s training) | job 24295942 |
+| 2026-11-21 | Andrew | GRPO Allie-medium, seed 2, 1000 steps | NCSA Delta, 1x A100 | 8 min (483 s training) | job 24295943 |
