@@ -203,6 +203,51 @@ def results_table(frames: list[pd.DataFrame], rq2: dict[str, pd.DataFrame], out:
     out.write_text("\n".join(lines) + "\n")
 
 
+def seed_summary(rq3: pd.DataFrame) -> pd.DataFrame:
+    """GRPO rows grouped across seeds (configs named <base>-seed<n>): mean and sd of calibration
+    error and of the top bin's implied Elo."""
+    rows = rq3[rq3["config"].str.startswith("grpo")].assign(base=lambda d: d["config"].str.replace(r"-seed\d+$", "", regex=True))
+    top = elo_columns(rows)[-1][1]
+    out = rows.groupby(["base", "strategy"]).agg(
+        n_seeds=("config", "nunique"),
+        cal_error=("cal_error", "mean"),
+        cal_error_sd=("cal_error", "std"),
+        top_elo=(top, "mean"),
+        top_elo_sd=(top, "std"),
+    )
+    return out.reset_index()
+
+
+def seed_table(summary: pd.DataFrame, out: Path) -> None:
+    labels = {"greedy": "greedy", "temperature": "T=1"}
+    lines = [r"\begin{tabular}{lrrr}", r"\toprule", r"GRPO run & Seeds & Cal.\ error & Top-bin Elo \\", r"\midrule"]
+    for _, row in summary.iterrows():
+        sd = lambda col: "" if row["n_seeds"] < 2 else f" $\\pm$ {fmt(row[col + '_sd'])}"
+        lines.append(
+            f"{row['base']} {labels[row['strategy']]} & {row['n_seeds']} & {fmt(row['cal_error'])}{sd('cal_error')} & "
+            f"{fmt(row['top_elo'])}{sd('top_elo')} \\\\"
+        )
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    out.write_text("\n".join(lines) + "\n")
+
+
+def roundrobin_table(ratings: pd.DataFrame, out: Path) -> None:
+    """Bradley-Terry rating [95% interval] per method (rows) and target k (columns)."""
+    ks = sorted(ratings["k"].unique())
+    methods = [m for m in STYLES if m in set(ratings["method"])]
+    lines = [r"\begin{tabular}{l" + "c" * len(ks) + "}", r"\toprule", "Bot & " + " & ".join(f"$k={k}$" for k in ks) + r" \\", r"\midrule"]
+    for method in methods:
+        by_k = ratings[ratings["method"] == method].set_index("k")
+        cells = [
+            f"{by_k.loc[k, 'rating']:.0f} [{by_k.loc[k, 'ci_lo']:.0f}, {by_k.loc[k, 'ci_hi']:.0f}]" if k in by_k.index else "--"
+            for k in ks
+        ]
+        label = STYLES[method]["label"].replace("tau(k), g(k)", r"$\tau(k), g(k)$")
+        lines.append(f"{label} & " + " & ".join(cells) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    out.write_text("\n".join(lines) + "\n")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build report figures and tables from results/ CSVs.")
     parser.add_argument("--results", default="results")
@@ -226,7 +271,10 @@ def main() -> None:
     rq3 = results / "rq3_calibration.csv"
     if rq3.exists():
         calibration_figure(pd.read_csv(rq3), out_dir / "rq3_calibration.pdf")
-        print(f"wrote {out_dir / 'rq3_calibration.pdf'}")
+        seeds = seed_summary(pd.concat([pd.read_csv(p) for p in sorted(results.glob("rq3*.csv"))], ignore_index=True))
+        seeds.to_csv(out_dir / "grpo_seeds.csv", index=False)
+        seed_table(seeds, out_dir / "grpo_seeds.tex")
+        print(f"wrote {out_dir / 'rq3_calibration.pdf'}, grpo_seeds.csv, grpo_seeds.tex")
 
     rq2 = {p.stem.removeprefix("rq2_test_"): pd.read_csv(p) for p in sorted(results.glob("rq2_test_*.csv"))}
     if rq2:
@@ -237,8 +285,12 @@ def main() -> None:
             print(f"wrote {out_dir / 'rq2_calibration.pdf'}")
 
     for path in sorted(results.glob("*_ratings.csv")):
-        roundrobin_figure(pd.read_csv(path), out_dir / f"{path.stem}.pdf")
+        ratings = pd.read_csv(path)
+        roundrobin_figure(ratings, out_dir / f"{path.stem}.pdf")
         print(f"wrote {out_dir / path.stem}.pdf")
+        if "ci_lo" in ratings:
+            roundrobin_table(ratings, out_dir / f"{path.stem}.tex")
+            print(f"wrote {out_dir / path.stem}.tex")
 
     frames = [pd.read_csv(p) for p in (calib, rq3) if p.exists()]
     if frames or rq2:

@@ -124,7 +124,9 @@ Ready to run on Delta (`docs/delta.md`, one `sbatch scripts/delta/run.slurm ...`
 parallel): `configs/grpo_medium.yaml` (batch 32; an A40 has 48GB, so 64 also fits), `scripts/run_decoding_search.py --model allie-medium` and `--model maia2-blitz`, and
 `configs/roundrobin_methods.yaml` and `roundrobin_methods_medium.yaml` (greedy vs T=1 vs RQ2 schedule
 vs GRPO bots at k = 1100, 1500, 1900, 2300, matching the midway's Table 2; needs the RQ2 test CSVs
-and the GRPO checkpoints).
+and the GRPO checkpoints). GRPO seeds 1 and 2 for small and medium: `configs/grpo_{small,medium}_seed{1,2}.yaml`,
+evaluated into `results/rq3_seeds.csv`; `make_figures.py` writes `grpo_seeds.{csv,tex}` (mean and sd
+over seeds) and a round-robin table with intervals per ratings file (commands in `docs/delta.md`).
 | Work | Done when |
 |---|---|
 | Fit tau(k) and g(k) per bin on dev, evaluate on test (RQ2) | RQ2 table filled |
