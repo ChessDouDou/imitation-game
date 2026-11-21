@@ -8,6 +8,7 @@ changes, update it here in the same PR.
 This file is the **spec** (what we do and how). `docs/` is the **live state** (what is done, what
 was decided, what is left). Before starting any task:
 1. Read `docs/plan.md`: status table, decisions log, what is left, and the deadline schedule.
+   For the poster, final report, or code upload, also read `docs/final-plan.md`.
 2. Skim the newest rows of `docs/research-log.md`: recent findings, failures, and changes of
    course, with causes. Don't redo something that already failed there.
 3. Check `results/` for the latest numbers; never quote a number that isn't in a CSV there.
