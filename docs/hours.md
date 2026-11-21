@@ -20,3 +20,7 @@ Earlier work (proposal, liaison meeting 1, reading papers) is not in git, so add
 | 2026-11-19 | Andrew | compiling results | TODO | PR #28 checklist, docs tidy (PR #32) |
 | 2026-11-18 | Jeffrey | writing new code | TODO | GRPO reward and training loop with tests (PR #10) |
 | 2026-11-19 | Jeffrey | code docs | TODO | Results checklist in the plan (PR #28) |
+| 2026-11-19 | Andrew | running existing code, running experiments | TODO | NCSA Delta setup and week-2 jobs (medium GRPO, RQ2 search on medium and Maia-2), results back (PRs #33 to #39) |
+| 2026-11-19 | Andrew | writing | TODO | Midway draft in Overleaf: all sections, figures, tables |
+| 2026-11-20 | all | writing | TODO | Midway edits (feedback, human work, liaison, final read-through) and Phigrade submission |
+| 2026-11-21 | Andrew | experiment scripts, running experiments | TODO | Methods round-robin, GRPO seed configs, report tables, trade-off figure, final plan; queued 8 Delta jobs (PRs #40 to #45) |
