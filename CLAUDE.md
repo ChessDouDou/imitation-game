@@ -149,7 +149,7 @@ No grace days on project work. Late: 1-5 days = 90/75/55/30/0%.
 | Figures and tables | | `scripts/make_figures.py` |
 | Run metadata (git commit, hardware) | `runinfo.py` | |
 | Download public weights and data into `DATA_DIR` | | `scripts/fetch_data.py` |
-| Run on NCSA Delta (setup, any job on one A40, GPU check) | `scripts/delta/env.sh` | `scripts/delta/setup.sh`, `run.slurm`, `test_gpu.slurm` |
+| Run on NCSA Delta (setup, any job on one A40, GPU check, copy results back) | `scripts/delta/env.sh` | `scripts/delta/setup.sh`, `run.slurm`, `test_gpu.slurm`, `fetch_results.sh` (laptop) |
 | Overnight midway pipeline | | `scripts/run_midway.sh` |
 All paths under `src/imitation/`. Shared interfaces: every model wrapper has
 `legal_logits(positions, elo_shift) -> [(legal_moves, logits)]`;
