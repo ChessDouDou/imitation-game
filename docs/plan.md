@@ -1,6 +1,6 @@
 # Project plan (Nov 13 to Dec 10)
 
-What needs to be done and when. Ownership is not decided yet. Last updated Thu Nov 19.
+What needs to be done and when. Owners are in the midway's plan table. Last updated Sat Nov 21.
 
 ## Milestones
 | Date | Deliverable | Weight |
@@ -13,8 +13,8 @@ What needs to be done and when. Ownership is not decided yet. Last updated Thu N
 Internal deadline for every deliverable: submit by 6pm on the due date. No grace days.
 Other conflicts: Thanksgiving Thu Nov 26, Quiz 6 Mon Nov 30.
 
-## Status (Thu Nov 19)
-All midway experiments are done and committed; what is left for the midway is the write-up.
+## Status (Sat Nov 21)
+Midway submitted on Phigrade Nov 20. Next: round-robin with tuned and GRPO bots, GRPO seeds, search on GRPO-medium, liaison meeting 2, poster.
 | Piece | Status |
 |---|---|
 | Repo, setup, push block, Colab bootstrap | Done |
@@ -34,7 +34,7 @@ All midway experiments are done and committed; what is left for the midway is th
 | RQ2 per-bin tau(k), g(k) search (`decoding/schedule.py`, `scripts/run_decoding_search.py`) | Code done: 9 temperatures x 13 shifts per bin on dev, chosen on expected loss, reported on test |
 | **RQ2 results, Allie-small** (`results/rq2_*_allie-small.csv`) | Done Nov 19 2:34am: test calibration error 58 (expected) / 62 (sampled) vs 178 (T=1) and 394 (greedy); top bin capped at about 2360 (ceiling). Medium and Maia-2 in week 2 |
 | Round-robin Bradley-Terry check (`eval/roundrobin.py`, `scripts/run_roundrobin.py`) | Done for Allie-small greedy vs T=1 at 4 k (560 games, `results/roundrobin-allie-small_*.csv`): ratings rise only ~150-200 Elo across a 1200 Elo range of k. Methods round-robin (schedule, GRPO bots) is week 2 |
-| Midway write-up | **First full draft done Nov 19** in the Overleaf project (renamed "10423 Project"), file `midway.tex`, now the main document (`main.tex` is the proposal). About 3.4 pages of content plus references (limit 4, references excluded); compiles with 0 errors and 0 warnings. Red TODOs for the team: liaison feedback, owners in the plan table, each member's human work. Then everyone reads it and submits by Fri 6pm |
+| Midway write-up | **Submitted Nov 20** (Overleaf `midway.tex`): 4 pages plus references, 0 errors and 0 warnings |
 
 ## Results still to commit (owner: Andrew, by Thu Nov 19)
 The overnight pipeline wrote these on Andrew's Mac. Committed one PR per result as each landed
@@ -73,7 +73,7 @@ Review checks:
 | Nov 18 | Mac runs the cache and small-model runs; Andrew's PC runs medium GRPO | Mac is free tonight; medium needs the 5080 |
 | Nov 19 | Delta is the team's shared data location (Andrew's `/work` folder, group-readable; `setup.sh` symlinks it); Google Drive becomes a frozen backup | No copying; same files for everyone; Drive only matters if Delta is lost |
 | Nov 19 | Week-2+ GPU runs move to NCSA Delta (A40s, free course allocation) instead of Colab or Andrew's PC | Free, about 10x faster than the Mac, jobs run in parallel and up to 48 h; set up and tested Nov 19 (`docs/delta.md`) |
-| open | Who writes which midway section | Team decision |
+| Nov 20 | Week-3 owners: round-robin (Andrew), GRPO seeds (Jeffrey), search on GRPO-medium (Leo) | Set in the midway plan table |
 
 ## Midway (Nov 19-20)
 **Overnight pipeline (done):** `scripts/run_midway.sh` ran RQ1, RQ2 (Allie-small), the global
