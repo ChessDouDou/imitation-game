@@ -15,6 +15,11 @@ Other conflicts: Thanksgiving Thu Nov 26, Quiz 6 Mon Nov 30.
 
 ## Status (Sat Nov 21)
 Midway submitted on Phigrade Nov 20. Next: round-robin with tuned and GRPO bots, GRPO seeds, search on GRPO-medium, liaison meeting 2, poster.
+**Queued on Delta Nov 21 (Andrew's account, moved to gpuA100x4 because the A40s were full):**
+`rr-small` 24295800, `rr-medium` 24295801, `grpo_{small,medium}_seed{1,2}` 24295940-43, `rq3-seeds` 24295944
+(runs after the four seeds), `rq2-grpo-medium` 24295945. When they finish: `scripts/delta/fetch_results.sh`,
+`python scripts/make_figures.py`, compute-log rows, one PR. Jeffrey and Leo own the analysis of the
+seed and GRPO-medium search results.
 | Piece | Status |
 |---|---|
 | Repo, setup, push block, Colab bootstrap | Done |

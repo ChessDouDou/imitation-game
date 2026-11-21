@@ -56,8 +56,14 @@ scancel <jobid>
 ```
 `run.slurm` asks for one A40 (0.5x cost, the cheapest; 16 CPUs and 62GB per GPU, 4 hours unless
 `--time` says otherwise; batch jobs can run up to 48 hours). Results go to `results/` and
-`$DATA_DIR/checkpoints/` on Delta; copy them back to a laptop and commit them by PR as usual
+`$DATA_DIR/checkpoints/` on Delta; copy them back to a laptop with `scripts/delta/fetch_results.sh` and commit them by PR as usual
 (the deploy key is read-only, so Delta cannot push).
+
+If the A40s are full (`sinfo -p gpuA40x4 -o %F` shows 0 idle; on Nov 21 about 2,500 jobs were
+waiting), submit with `--partition=gpuA100x4` or move a pending job with
+`scontrol update JobId=<id> Partition=gpuA100x4`. A100s are charged 1x instead of 0.5x, which does
+not matter at our usage (14 of 3,000 hours used by Nov 21). Short `--time` limits start sooner
+through backfill.
 
 ## Shared data
 The team's data lives in `/work/hdd/bjop/apeng5/imitation-game-data`, readable by the whole
