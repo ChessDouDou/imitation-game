@@ -43,6 +43,14 @@ sbatch --job-name=rr-small --time=04:00:00 ~/imitation-game/scripts/delta/run.sl
   python scripts/run_roundrobin.py --config configs/roundrobin_methods.yaml
 sbatch --job-name=rr-medium --time=08:00:00 ~/imitation-game/scripts/delta/run.slurm \
   python scripts/run_roundrobin.py --config configs/roundrobin_methods_medium.yaml
+# GRPO seeds 1 and 2 (seed 0 is the existing run), then evaluate them on test
+for c in grpo_small_seed1 grpo_small_seed2 grpo_medium_seed1 grpo_medium_seed2; do
+  sbatch --job-name=$c --time=12:00:00 ~/imitation-game/scripts/delta/run.slurm \
+    python scripts/train_grpo.py --config configs/$c.yaml
+done
+sbatch --job-name=rq3-seeds --time=04:00:00 ~/imitation-game/scripts/delta/run.slurm \
+  python scripts/eval_calibration.py --models --output results/rq3_seeds.csv --grpo_configs \
+  configs/grpo_small_seed1.yaml configs/grpo_small_seed2.yaml configs/grpo_medium_seed1.yaml configs/grpo_medium_seed2.yaml
 squeue -u $USER          # PD = waiting, R = running
 scancel <jobid>
 ```
