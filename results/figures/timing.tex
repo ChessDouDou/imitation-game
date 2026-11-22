@@ -17,8 +17,17 @@ test eval & grpo-allie-small-exact greedy & Apple M5 (MPS) & 3.8 & 20000 positio
 test eval & grpo-allie-small-exact temperature & Apple M5 (MPS) & 3.8 & 20000 positions \\
 test eval & grpo-allie-medium greedy & NVIDIA A40 & 2.2 & 20000 positions \\
 test eval & grpo-allie-medium temperature & NVIDIA A40 & 2.2 & 20000 positions \\
+test eval & grpo-allie-small-seed1 greedy & NVIDIA A100-SXM4-40GB & 0.7 & 20000 positions \\
+test eval & grpo-allie-small-seed1 temperature & NVIDIA A100-SXM4-40GB & 0.8 & 20000 positions \\
+test eval & grpo-allie-small-seed2 greedy & NVIDIA A100-SXM4-40GB & 0.7 & 20000 positions \\
+test eval & grpo-allie-small-seed2 temperature & NVIDIA A100-SXM4-40GB & 0.7 & 20000 positions \\
+test eval & grpo-allie-medium-seed1 greedy & NVIDIA A100-SXM4-40GB & 1.9 & 20000 positions \\
+test eval & grpo-allie-medium-seed1 temperature & NVIDIA A100-SXM4-40GB & 1.9 & 20000 positions \\
+test eval & grpo-allie-medium-seed2 greedy & NVIDIA A100-SXM4-40GB & 1.9 & 20000 positions \\
+test eval & grpo-allie-medium-seed2 temperature & NVIDIA A100-SXM4-40GB & 1.9 & 20000 positions \\
 per-bin search (dev grid, then test) & allie-medium & NVIDIA A40 & 27.0 & 8 bins \\
 per-bin search (dev grid, then test) & allie-small & Apple M5 (MPS) & 49.7 & 8 bins \\
+per-bin search (dev grid, then test) & grpo-allie-medium & NVIDIA A100-SXM4-40GB & 28.0 & 8 bins \\
 per-bin search (dev grid, then test) & grpo-allie-small-exact & NVIDIA A40 & 14.2 & 8 bins \\
 per-bin search (dev grid, then test) & maia2-blitz & NVIDIA A40 & 5.9 & 8 bins \\
 GRPO training & grpo-allie-medium-seed1 & NVIDIA A100-SXM4-40GB & 8.0 & 1000 steps, best val KL at 1000 \\
@@ -29,5 +38,7 @@ GRPO training & grpo-allie-small-seed1 & NVIDIA A100-SXM4-40GB & 5.4 & 1000 step
 GRPO training & grpo-allie-small-seed2 & NVIDIA A100-SXM4-40GB & 5.4 & 1000 steps, best val KL at 600 \\
 GRPO training & grpo-allie-small & Apple M5 (MPS) & 32.6 & 1000 steps, best val KL at 1000 \\
 round-robin & roundrobin-allie-small & Apple M5 (MPS) & 9.0 & 560 games, 8 bots \\
+round-robin & roundrobin-methods-medium & NVIDIA A100-SXM4-40GB & 12.6 & 2400 games, 16 bots \\
+round-robin & roundrobin-methods-small & NVIDIA A100-SXM4-40GB & 6.6 & 2400 games, 16 bots \\
 \bottomrule
 \end{tabular}

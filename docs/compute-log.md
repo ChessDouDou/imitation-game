@@ -32,3 +32,7 @@ For the compute thought-experiment in the midway and final reports.
 | 2026-11-21 | Andrew | GRPO Allie-small, seed 2, 1000 steps | NCSA Delta, 1x A100 | 5 min (325 s training) | job 24295941 |
 | 2026-11-21 | Andrew | GRPO Allie-medium, seed 1, 1000 steps | NCSA Delta, 1x A100 | 8 min (482 s training) | job 24295942 |
 | 2026-11-21 | Andrew | GRPO Allie-medium, seed 2, 1000 steps | NCSA Delta, 1x A100 | 8 min (483 s training) | job 24295943 |
+| 2026-11-21 | Andrew | RQ3 eval of 4 GRPO seed checkpoints (greedy, T=1) on 20k test positions | NCSA Delta, 1x A100 (interactive) | 12 min | job 24330022 |
+| 2026-11-21 | Andrew | RQ2 search on GRPO-medium | NCSA Delta, 1x A100 (interactive) | 29 min (1681 s search) | job 24330676 |
+| 2026-11-21 | Andrew | Methods round-robin, small (16 bots, 2,400 games) | NCSA Delta, 1x A100 | 7 min (397 s games) | job 24295800 |
+| 2026-11-21 | Andrew | Methods round-robin, medium (16 bots, 2,400 games) | NCSA Delta, 1x A100 | 14 min (757 s games) | job 24295801 |
