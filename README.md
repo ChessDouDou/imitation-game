@@ -54,6 +54,14 @@ Every number comes from a CSV in `results/` (each records git commit, seed, and 
 those CSVs: calibration curves with 95% intervals, RQ2 and RQ3 comparisons, round-robin
 ratings, `replication_table.tex`, and `results_table.tex`.
 
+## Play against a bot
+```bash
+python scripts/play.py --model allie-medium --method schedule --k 1500          # tuned tau(k), g(k)
+python scripts/play.py --model allie-small --method greedy --k 1100 --color black
+python scripts/play.py --grpo_config configs/grpo_medium.yaml --method sampling --k 1900
+```
+Moves in SAN (`e4`, `Nf3`) or UCI (`e2e4`); `resign` stops. Schedules exist for k = 1100, 1300, ..., 2500.
+
 ## Workflow
 - One branch per task (`name/short-topic`), small PRs, one teammate reviews before merge.
 - Every experiment run logs config, seed, git commit, hardware, and wall time.
