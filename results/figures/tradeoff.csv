@@ -10,5 +10,5 @@ allie-medium,grpo,116.53246850700424,0.4422
 allie-medium,schedule,54.09559364272371,0.46565
 allie-small,schedule,58.17306855267401,0.47019999999999995
 allie-medium,grpo+schedule,63.36818320716358,0.4604
-allie-small,grpo+schedule,60.08219486326294,0.4597
+allie-small,grpo-exact+schedule,60.08219486326294,0.4597
 maia2-blitz,schedule,90.1367193383906,0.43915

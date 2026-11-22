@@ -71,8 +71,10 @@ def test_tradeoff_points_take_one_point_per_model_and_method() -> None:
         ("allie-small", "temperature"): (177.0, 0.42),
         ("allie-small", "grpo"): (154.0, 0.44),
         ("allie-small", "schedule"): (75.0, 0.45),
-        ("allie-small", "grpo+schedule"): (75.0, 0.45),
+        ("allie-small", "grpo-exact+schedule"): (75.0, 0.45),
     }
+    medium = make_figures.tradeoff_points(rq1.replace("allie-small", "allie-medium"), None, {"grpo-allie-medium": sched})
+    assert "grpo+schedule" in set(medium["method"])
 
 
 def test_grpo_run_names_model_and_seed() -> None:

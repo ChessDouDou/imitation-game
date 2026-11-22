@@ -45,10 +45,12 @@ Talk: 9 minutes plus 3 of Q&A; each of us must be able to explain any part of th
 | 9 | Takeaways, limitations, AI use and human work | none |
 
 ## Code upload (with the final report)
-Code only, never data: `git archive HEAD` gives exactly the tracked files, so weights, `DATA_DIR`,
-checkpoints, and caches are never included. The Allie submodule source may be added (large open
-source libraries are allowed). Open question: whether `results/` (small CSVs and figures, not
-datasets) counts as data; leaving it out is the safe choice.
+Code only, never data. Decided Nov 22: `results/` counts as data (it holds generated game
+records and result CSVs), so it is left out. At the final commit, regenerate the code overview
+(`python scripts/code_overview.py`, cite its line numbers), then build the upload with
+`git archive HEAD -o code.zip -- . ':!results'`. That is exactly the tracked code, so weights,
+`DATA_DIR`, checkpoints, and caches are never included. The Allie submodule is not in the archive;
+the report links it (large open source libraries may be added, but it is not our code).
 
 ## Schedule
 | Date | Work | Owner |
