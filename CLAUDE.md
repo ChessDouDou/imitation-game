@@ -147,6 +147,7 @@ No grace days on project work. Late: 1-5 days = 90/75/55/30/0%.
 | Bot round-robin, Bradley-Terry (independent check) | `eval/roundrobin.py` | `scripts/run_roundrobin.py` (bots in `configs/roundrobin*.yaml`; a bot is a model or GRPO checkpoint, a k, and a temperature/shift or an RQ2 schedule CSV; output has a method column and 95% bootstrap intervals) |
 | GRPO + LoRA (RQ3) | `train/reward.py`, `train/grpo.py` | `scripts/train_grpo.py` |
 | Figures and tables (incl. timing table and GRPO convergence) | | `scripts/make_figures.py` |
+| Play against one bot in the terminal (demo) | uses `run_roundrobin.build_bots` | `scripts/play.py` |
 | Run metadata (git commit, hardware) | `runinfo.py` | |
 | Download public weights and data into `DATA_DIR` | | `scripts/fetch_data.py` |
 | Run on NCSA Delta (setup, any job on one A40, GPU check, copy results back) | `scripts/delta/env.sh` | `scripts/delta/setup.sh`, `run.slurm`, `test_gpu.slurm`, `fetch_results.sh` (laptop) |
