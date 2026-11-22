@@ -67,7 +67,7 @@ def bot_move(bot: Bot, board: chess.Board, generator: torch.Generator) -> chess.
 def play(bot: Bot, human: chess.Color, read=input, write=print, seed: int = 0) -> str:
     """Plays one game in the terminal; returns the result ("1-0", "0-1", "1/2-1/2")."""
     board, generator = chess.Board(), torch.Generator().manual_seed(seed)
-    while not board.is_game_over():
+    while not board.is_game_over(claim_draw=True):
         if board.turn == human:
             write(render(board, human))
             text = read("your move (e4, Nf3, e2e4; 'resign' to stop): ").strip()
@@ -82,8 +82,9 @@ def play(bot: Bot, human: chess.Color, read=input, write=print, seed: int = 0) -
             write(f"bot plays {board.san(move)}")
         board.push(move)
     write(render(board, human))
-    write(f"game over: {board.result()} ({board.outcome().termination.name.lower()})")
-    return board.result()
+    outcome = board.outcome(claim_draw=True)
+    write(f"game over: {outcome.result()} ({outcome.termination.name.lower()})")
+    return outcome.result()
 
 
 def main() -> None:

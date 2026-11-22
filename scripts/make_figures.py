@@ -85,7 +85,7 @@ def save(fig, axes, out: Path) -> None:
     rows = -(-len(labels) // ncol)
     fig.legend([handles[l] for l in labels], labels, loc="lower center", ncol=ncol, frameon=False, fontsize=8, labelcolor=INK_2)
     fig.tight_layout(rect=(0, 0.07 * rows, 1, 1))
-    fig.savefig(out, facecolor=SURFACE)
+    fig.savefig(out, facecolor=SURFACE, metadata={"CreationDate": None})
     fig.savefig(out.with_suffix(".png"), dpi=200, facecolor=SURFACE)
     plt.close(fig)
 
@@ -121,7 +121,7 @@ def rq2_figure(rq1: pd.DataFrame, rq2: dict[str, pd.DataFrame], out: Path) -> No
             plot_band(ax, ks, row, STYLES[row["strategy"]]["color"])
             plot_series(ax, ks, [row[c] for _, c in cols], STYLES[row["strategy"]])
         sched = sched.sort_values("k")
-        plot_series(ax, sched["k"], sched["implied_elo_sampled"], STYLES["schedule"])
+        plot_series(ax, sched["k"], sched["implied_elo_sampled"], STYLES["grpo+schedule" if model.startswith("grpo-") else "schedule"])
         label_panel(ax, model, ks, "implied Elo (test)" if ax is axes[0] else None)
     save(fig, axes, out)
 

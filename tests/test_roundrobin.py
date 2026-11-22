@@ -81,3 +81,9 @@ def test_games_do_not_depend_on_batch_size(tiny_allie) -> None:
     one = play_games(pairings, batch_size=1, max_plies=30, seed=5)
     many = play_games(pairings, batch_size=64, max_plies=30, seed=5)
     assert one == many
+
+
+def test_interval_ends_drop_the_same_number_of_draws() -> None:
+    from imitation.eval.roundrobin import _quantiles
+
+    assert _quantiles([float(v) for v in range(200)]) == (5.0, 194.0)
