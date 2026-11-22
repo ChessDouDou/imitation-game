@@ -19,6 +19,7 @@ STYLES = {
     "schedule": {"color": "#1baf7a", "marker": "^", "label": "per-bin tau(k), g(k)"},
     "grpo": {"color": "#eda100", "marker": "D", "label": "GRPO (T=1)"},
     "grpo+schedule": {"color": "#e87ba4", "marker": "v", "label": "GRPO + tau(k), g(k)"},
+    "grpo-exact+schedule": {"color": "#e87ba4", "marker": "P", "label": "GRPO (exact) + tau(k), g(k)"},
 }
 PAPER_MOVE_MATCH = {"allie-medium": 55.7}
 
@@ -81,13 +82,20 @@ def save(fig, axes, out: Path) -> None:
         for h, label in zip(*ax.get_legend_handles_labels()):
             handles.setdefault(label, h)
     labels = list(handles)
-    ncol = len(labels) if len(axes) > 1 else 2
+    ncol = min(len(labels), 2 * len(axes)) if len(axes) > 1 else 2
     rows = -(-len(labels) // ncol)
     fig.legend([handles[l] for l in labels], labels, loc="lower center", ncol=ncol, frameon=False, fontsize=8, labelcolor=INK_2)
     fig.tight_layout(rect=(0, 0.07 * rows, 1, 1))
     fig.savefig(out, facecolor=SURFACE, metadata={"CreationDate": None})
     fig.savefig(out.with_suffix(".png"), dpi=200, facecolor=SURFACE)
     plt.close(fig)
+
+
+def schedule_method(name: str) -> str:
+    """Method of an RQ2 schedule run, named after the model or GRPO config it searched on."""
+    if not name.startswith("grpo-"):
+        return "schedule"
+    return "grpo-exact+schedule" if name.endswith("-exact") else "grpo+schedule"
 
 
 def human_row(df: pd.DataFrame) -> pd.Series | None:
@@ -121,7 +129,7 @@ def rq2_figure(rq1: pd.DataFrame, rq2: dict[str, pd.DataFrame], out: Path) -> No
             plot_band(ax, ks, row, STYLES[row["strategy"]]["color"])
             plot_series(ax, ks, [row[c] for _, c in cols], STYLES[row["strategy"]])
         sched = sched.sort_values("k")
-        plot_series(ax, sched["k"], sched["implied_elo_sampled"], STYLES["grpo+schedule" if model.startswith("grpo-") else "schedule"])
+        plot_series(ax, sched["k"], sched["implied_elo_sampled"], STYLES[schedule_method(model)])
         label_panel(ax, model, ks, "implied Elo (test)" if ax is axes[0] else None)
     save(fig, axes, out)
 
@@ -259,8 +267,7 @@ def tradeoff_points(rq1: pd.DataFrame, rq3: pd.DataFrame | None, rq2: dict[str, 
             points.append((row["config"].removeprefix("grpo-"), "grpo", row["cal_error"], row["move_match"]))
     for name, sched in rq2.items():
         model = name.removeprefix("grpo-").removesuffix("-exact")
-        method = "grpo+schedule" if name.startswith("grpo-") else "schedule"
-        points.append((model, method, (sched["implied_elo"] - sched["k"]).abs().mean(), sched["move_match_sampled"].mean()))
+        points.append((model, schedule_method(name), (sched["implied_elo"] - sched["k"]).abs().mean(), sched["move_match_sampled"].mean()))
     return pd.DataFrame(points, columns=["model", "method", "cal_error", "move_match"])
 
 
