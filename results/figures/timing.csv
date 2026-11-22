@@ -14,8 +14,17 @@ test eval,grpo-allie-small-exact greedy,Apple M5 (MPS),228.95595458299795,20000 
 test eval,grpo-allie-small-exact temperature,Apple M5 (MPS),229.0913658750069,20000 positions
 test eval,grpo-allie-medium greedy,NVIDIA A40,130.725860489998,20000 positions
 test eval,grpo-allie-medium temperature,NVIDIA A40,131.75666099600494,20000 positions
+test eval,grpo-allie-small-seed1 greedy,NVIDIA A100-SXM4-40GB,44.60913451691158,20000 positions
+test eval,grpo-allie-small-seed1 temperature,NVIDIA A100-SXM4-40GB,45.087862588930875,20000 positions
+test eval,grpo-allie-small-seed2 greedy,NVIDIA A100-SXM4-40GB,44.42407805589028,20000 positions
+test eval,grpo-allie-small-seed2 temperature,NVIDIA A100-SXM4-40GB,44.918425512034446,20000 positions
+test eval,grpo-allie-medium-seed1 greedy,NVIDIA A100-SXM4-40GB,113.76588657102548,20000 positions
+test eval,grpo-allie-medium-seed1 temperature,NVIDIA A100-SXM4-40GB,113.17456882214174,20000 positions
+test eval,grpo-allie-medium-seed2 greedy,NVIDIA A100-SXM4-40GB,113.13793472200632,20000 positions
+test eval,grpo-allie-medium-seed2 temperature,NVIDIA A100-SXM4-40GB,113.7561252641026,20000 positions
 "per-bin search (dev grid, then test)",allie-medium,NVIDIA A40,1621.6057235009505,8 bins
 "per-bin search (dev grid, then test)",allie-small,Apple M5 (MPS),2979.0045668749954,8 bins
+"per-bin search (dev grid, then test)",grpo-allie-medium,NVIDIA A100-SXM4-40GB,1681.3093048029114,8 bins
 "per-bin search (dev grid, then test)",grpo-allie-small-exact,NVIDIA A40,853.6740346120205,8 bins
 "per-bin search (dev grid, then test)",maia2-blitz,NVIDIA A40,351.9133724530693,8 bins
 GRPO training,grpo-allie-medium-seed1,NVIDIA A100-SXM4-40GB,481.8003281080164,"1000 steps, best val KL at 1000"
@@ -26,3 +35,5 @@ GRPO training,grpo-allie-small-seed1,NVIDIA A100-SXM4-40GB,325.7727497979067,"10
 GRPO training,grpo-allie-small-seed2,NVIDIA A100-SXM4-40GB,325.01159714499954,"1000 steps, best val KL at 600"
 GRPO training,grpo-allie-small,Apple M5 (MPS),1953.3660674160055,"1000 steps, best val KL at 1000"
 round-robin,roundrobin-allie-small,Apple M5 (MPS),540.1459017079906,"560 games, 8 bots"
+round-robin,roundrobin-methods-medium,NVIDIA A100-SXM4-40GB,757.2780491330195,"2400 games, 16 bots"
+round-robin,roundrobin-methods-small,NVIDIA A100-SXM4-40GB,397.33526227693073,"2400 games, 16 bots"

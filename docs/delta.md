@@ -65,6 +65,9 @@ waiting), submit with `--partition=gpuA100x4` or move a pending job with
 not matter at our usage (14 of 3,000 hours used by Nov 21). Short `--time` limits start sooner
 through backfill.
 
+Jobs under 1 hour can use `--partition=gpuA100x4-interactive` (or `gpuA40x4-interactive`) with `srun`; these start
+far sooner (priority factor 10000 vs 100), but allow only one job per user at a time.
+
 ## Shared data
 The team's data lives in `/work/hdd/bjop/apeng5/imitation-game-data`, readable by the whole
 course group (`delta_bjop`), not just our team, and not backed up. Read inputs from it through

@@ -14,12 +14,9 @@ Internal deadline for every deliverable: submit by 6pm on the due date. No grace
 Other conflicts: Thanksgiving Thu Nov 26, Quiz 6 Mon Nov 30.
 
 ## Status (Sat Nov 21)
-Midway submitted on Phigrade Nov 20. Next: round-robin with tuned and GRPO bots, GRPO seeds, search on GRPO-medium, liaison meeting 2, poster.
-**Queued on Delta Nov 21 (Andrew's account, moved to gpuA100x4 because the A40s were full):**
-`rr-small` 24295800, `rr-medium` 24295801, `grpo_{small,medium}_seed{1,2}` 24295940-43 (done, logs in
-`results/`), `rq3-seeds` 24295944 (runs after the four seeds), `rq2-grpo-medium` 24295945. When they finish: `scripts/delta/fetch_results.sh`,
-`python scripts/make_figures.py`, compute-log rows, one PR. Jeffrey and Leo own the analysis of the
-seed and GRPO-medium search results.
+Midway submitted on Phigrade Nov 20. Week-3 runs all done Nov 21 (Delta A100s, Andrew's account): GRPO seeds,
+search on GRPO-medium, methods round-robin for small and medium (rows below, research log). Next: analysis of
+these (Jeffrey: seeds; Leo: GRPO-medium search; Andrew: round-robin), liaison meeting 2 by Nov 24, poster.
 | Piece | Status |
 |---|---|
 | Repo, setup, push block, Colab bootstrap | Done |
@@ -38,7 +35,9 @@ seed and GRPO-medium search results.
 | Figures (`scripts/make_figures.py`) | Done and built from the final CSVs (Nov 19 5:27am) in `results/figures/`: calibration with 95% bands (+ blunder version), RQ2 calibration and schedule, RQ3 calibration, round-robin ratings, `replication_table.tex`, `results_table.tex`. Ready for the midway |
 | RQ2 per-bin tau(k), g(k) search (`decoding/schedule.py`, `scripts/run_decoding_search.py`) | Code done: 9 temperatures x 13 shifts per bin on dev, chosen on expected loss, reported on test |
 | **RQ2 results, Allie-small** (`results/rq2_*_allie-small.csv`) | Done Nov 19 2:34am: test calibration error 58 (expected) / 62 (sampled) vs 178 (T=1) and 394 (greedy); top bin capped at about 2360 (ceiling). Medium and Maia-2 in week 2 |
-| Round-robin Bradley-Terry check (`eval/roundrobin.py`, `scripts/run_roundrobin.py`) | Done for Allie-small greedy vs T=1 at 4 k (560 games, `results/roundrobin-allie-small_*.csv`): ratings rise only ~150-200 Elo across a 1200 Elo range of k. Methods round-robin (greedy, T=1, RQ2 schedule, GRPO at k = 1100, 1500, 1900, 2300; 16 bots, 2,400 games each, 95% bootstrap intervals) ready for small and medium: `configs/roundrobin_methods.yaml`, `roundrobin_methods_medium.yaml` |
+| Round-robin Bradley-Terry check (`eval/roundrobin.py`, `scripts/run_roundrobin.py`) | Done for Allie-small greedy vs T=1 at 4 k (560 games, `results/roundrobin-allie-small_*.csv`): ratings rise only ~150-200 Elo across a 1200 Elo range of k. Methods round-robin (greedy, T=1, RQ2 schedule, GRPO at k = 1100, 1500, 1900, 2300; 16 bots, 2,400 games each, 95% bootstrap intervals) done Nov 21 (`results/roundrobin-methods-{small,medium}_*.csv`, tables with intervals in `results/figures/`): rating spread from k = 1100 to 2300 is greedy 185/310, T=1 188/308, GRPO 326/480, per-bin tau(k), g(k) 590/580 (small/medium), so the order matches implied Elo but every method is compressed |
+| **GRPO seeds** (`results/rq3_seeds.csv`, `grpo_seeds.tex`) | Done Nov 21: T=1 calibration error over 3 seeds 140 +/- 12 (small, base 177) and 106 +/- 9 (medium, base 153); top bin 2151 +/- 28 and 2206 +/- 45 (base 1935, 2019) |
+| **RQ2 search on GRPO-medium** (`results/rq2_test_grpo-allie-medium.csv`) | Done Nov 21: 63 expected / 80 sampled vs 54 / 79 on base medium, so the methods do not stack at medium either; k = 2500 reads 2500 on dev but 2396 (2430 sampled) on test |
 | Midway write-up | **Submitted Nov 20** (Overleaf `midway.tex`): 4 pages plus references, 0 errors and 0 warnings |
 
 ## Results still to commit (owner: Andrew, by Thu Nov 19)
