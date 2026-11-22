@@ -9,6 +9,7 @@ import torch
 from peft import LoraConfig, inject_adapter_in_model
 
 from imitation.decoding.generate import AllieModel, position_to_game
+from imitation.decoding.schedule import batched_legal_logits
 from imitation.train.reward import (
     N_BUCKETS,
     density_ratio_reward,
@@ -80,11 +81,7 @@ def policy_log_probs(model: AllieModel, positions: Sequence[Mapping[str, Any]]) 
 def reference_log_probs(
     model: AllieModel, positions: Sequence[Mapping[str, Any]], batch_size: int
 ) -> list[torch.Tensor]:
-    out = []
-    with torch.inference_mode():
-        for start in range(0, len(positions), batch_size):
-            out.extend(policy_log_probs(model, positions[start : start + batch_size]))
-    return [logp.clone() for logp in out]
+    return [torch.log_softmax(logits, dim=-1) for _, logits in batched_legal_logits(model, positions, 0, batch_size)]
 
 
 def bucket_mass(probs: torch.Tensor, buckets: torch.Tensor) -> np.ndarray:

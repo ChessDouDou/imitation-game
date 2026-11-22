@@ -97,3 +97,11 @@ def test_render_labels_ranks_and_files_from_each_side() -> None:
 def test_describe_names_the_decoding() -> None:
     assert play.describe(Bot("b", None, 1100, DecodingConfig("greedy", elo_shift=-200))) == "k = 1100, greedy, rating input shifted -200"
     assert play.describe(Bot("b", None, 2500, DecodingConfig("temperature", temperature=0.5))) == "k = 2500, temperature 0.5"
+
+
+def test_play_ends_on_threefold_repetition() -> None:
+    bot = Bot("bot", ScriptedModel(["g8f6", "f6g8"] * 2), 1500, DecodingConfig("greedy"))
+    human = iter(["Nf3", "Ng1"] * 2)
+    out = []
+    assert play.play(bot, chess.WHITE, read=lambda _: next(human), write=out.append) == "1/2-1/2"
+    assert out[-1] == "game over: 1/2-1/2 (threefold_repetition)"

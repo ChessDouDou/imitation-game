@@ -132,4 +132,4 @@ def bootstrap_intervals(
 
 def _quantiles(values: list[float]) -> tuple[float, float]:
     values = sorted(values)
-    return values[int(0.025 * (len(values) - 1))], values[int(round(0.975 * (len(values) - 1)))]
+    return values[round(0.025 * (len(values) - 1))], values[round(0.975 * (len(values) - 1))]

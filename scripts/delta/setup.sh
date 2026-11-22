@@ -40,5 +40,5 @@ if [ "$USER" != apeng5 ] && [ -r "$SHARED/sf_cache_v1.parquet" ]; then
   echo "Linked team data from $SHARED into $DATA_DIR"
 else
   python scripts/fetch_data.py
-  echo "Public data is in $DATA_DIR; generated files (calib_*.parquet, sf_cache_v1.parquet, checkpoints/) come from the Drive backup"
+  echo "Public data is in $DATA_DIR; generated files (calib_*.parquet, sf_cache_v1.parquet, checkpoints/) are in the team folder on Delta (docs/delta.md, Shared data)"
 fi

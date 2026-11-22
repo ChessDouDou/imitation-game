@@ -70,6 +70,7 @@ def main() -> None:
 
     cache = pd.concat([pd.read_parquet(p) for p in sorted(parts_dir.glob("*.parquet"))], ignore_index=True)
     assert cache["position_id"].nunique() == len(records)
+    assert not cache.duplicated(["position_id", "move_uci"]).any(), "parts overlap; was --chunk_size or --limit changed?"
     cache.to_parquet(out, index=False)
     print(f"wrote {out}: {len(cache)} moves, {cache['position_id'].nunique()} positions")
 

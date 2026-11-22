@@ -14,7 +14,7 @@ ALLIE_WEIGHTS = {
 def main() -> None:
     data_dir = Path(os.environ["DATA_DIR"])
     parser = argparse.ArgumentParser(description="Download the public weights and data into DATA_DIR.")
-    parser.add_argument("--skip_medium", action="store_true", help="Skip Allie-medium (3.7GB).")
+    parser.add_argument("--skip_medium", action="store_true", help="Skip Allie-medium (7.3GB).")
     args = parser.parse_args()
 
     weights = ALLIE_WEIGHTS["small"] + ([] if args.skip_medium else ALLIE_WEIGHTS["medium"])
@@ -26,7 +26,7 @@ def main() -> None:
         allow_patterns=["lichess-2022-blitz-test/*", "lichess-2022-blitz-sampled/*"],
     )
     maia2_model.from_pretrained(type="blitz", device="cpu", save_root=str(data_dir / "models/maia2"))
-    print(f"public files are in {data_dir}; copy calib_*.parquet, sf_cache_v1.parquet, and checkpoints/ from the shared Drive")
+    print(f"public files are in {data_dir}; link calib_*.parquet, sf_cache_v1.parquet, and checkpoints/ from the team folder on Delta (docs/delta.md, Shared data)")
 
 
 if __name__ == "__main__":
