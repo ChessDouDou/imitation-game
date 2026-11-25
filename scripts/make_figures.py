@@ -22,6 +22,7 @@ STYLES = {
     "grpo-exact+schedule": {"color": "#e87ba4", "marker": "P", "label": "GRPO (exact) + tau(k), g(k)"},
 }
 PAPER_MOVE_MATCH = {"allie-medium": 55.7}
+PANEL_IN = 3.2
 
 
 def elo_columns(df: pd.DataFrame, prefix: str = "") -> list[tuple[int, str]]:
@@ -41,7 +42,7 @@ def style_axes(ax) -> None:
 
 
 def new_figure(n_panels: int, sharey: bool = True):
-    fig, axes = plt.subplots(1, n_panels, figsize=(3.2 * n_panels, 3.2), sharey=sharey, squeeze=False)
+    fig, axes = plt.subplots(1, n_panels, figsize=(PANEL_IN * n_panels, PANEL_IN), sharey=sharey, squeeze=False)
     fig.patch.set_facecolor(SURFACE)
     for ax in axes[0]:
         style_axes(ax)
@@ -82,7 +83,7 @@ def save(fig, axes, out: Path) -> None:
         for h, label in zip(*ax.get_legend_handles_labels()):
             handles.setdefault(label, h)
     labels = list(handles)
-    ncol = min(len(labels), 2 * len(axes)) if len(axes) > 1 else 2
+    ncol = min(len(labels), 2 * len(axes), int(fig.get_figwidth() / 1.6)) if len(axes) > 1 else 2
     rows = -(-len(labels) // ncol)
     fig.legend([handles[l] for l in labels], labels, loc="lower center", ncol=ncol, frameon=False, fontsize=8, labelcolor=INK_2)
     fig.tight_layout(rect=(0, 0.07 * rows, 1, 1))

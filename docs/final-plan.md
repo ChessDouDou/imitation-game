@@ -83,9 +83,12 @@ freely. Each of us must still be able to explain any part of the code and result
 | 8 | Trade-off: calibration vs move-match | C7 | `tradeoff.pdf` | Leo |
 | 9 | Takeaways, limitations, AI use and human work | limitations | none | Jeffrey |
 
-Before submitting: print or view the PDF at full size and check every figure label is readable
-(the figures are 3.2 in panels with 8-10 pt text, sized for the report; if they are too small, add
-a larger font size to `scripts/make_figures.py` and rebuild). Then a timed run-through: 9 minutes.
+Draft built Nov 25 in our copy of the Google Slides template (deck `1 - The Imitation Game`, link in
+the project CLAUDE.md): 3 header slides, then the 9 slots above. Figures come from
+`results/figures/poster/` (`python scripts/make_poster_figures.py`: fewer, smaller panels, so labels
+read about 1.5x larger than the report versions). Owners revise their slots in their own words.
+Before submitting: File > Download > PDF (keeps the 11 x 8.5 in template size; the file is named
+after the deck), check every label at full size, then a timed run-through: 9 minutes.
 
 ## Code upload (with the final report)
 Code only, never data. Decided Nov 22: `results/` counts as data (it holds generated game
