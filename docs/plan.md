@@ -8,7 +8,7 @@ What needs to be done and when. Owners are in the midway's plan table. Last upda
 | Fri Nov 20, 11:59pm | Midway exec summary, 3-4 pp | 20% |
 | Nov 28 - Dec 1 | Liaison meeting 2 (book now; target was Nov 24) | |
 | Wed Dec 2, 11:59pm | Poster PDF | 20% |
-| Fri Dec 4 (handout 6:50-10pm, site 5:30-8:30pm; confirm on Ed) | Poster session (all attend, 9 min talk + 3 min Q&A) | |
+| Fri Dec 4, 6:50-10pm, GHC 6115 | Poster session: group 1, session B (8:00pm, set up 7:50); peer review in session C (9 min talk + 4 min Q&A) | |
 | Thu Dec 10, 11:59pm | Final exec summary, 5-6 pp, and code upload | 32.5% + 10% |
 Internal deadline for every deliverable: submit by 6pm on the due date. No grace days.
 Other conflicts: Thanksgiving Thu Nov 26, Quiz 6 Mon Nov 30.
