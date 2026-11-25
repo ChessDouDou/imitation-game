@@ -57,13 +57,18 @@ Timing the rubric asks for (`results/figures/timing.tex` and `grpo_convergence.p
 eval time on test, and hardware specs (M5, A40, A100).
 
 ## Poster (PDF due Wed Dec 2, 11:59pm; session Fri Dec 4, all attend)
-Session time is unconfirmed: the handout says 6:50-10pm, the live site (`/10423/project-presentations`,
-read Nov 25) says 5:30-8:30pm in GHC 6121 + 6115. Plan for 5:30pm until Ed confirms.
+**We are group 1, presenting in session B** (Ed #443, Nov 24). Session runs 6:50-10pm in GHC 6115.
+Set up at 7:50pm and present 8:00-8:50pm; the printed poster is in a sleeve under our board (map in
+#443). All three peer review in session C (9:00-9:55pm): Andrew groups 15, 24, 40; Jeffrey 22, 55,
+45; Leo 23, 6, 25. Submit one form per poster (https://forms.gle/eKfgoGgGLzfJHuSJA), each before
+opening the next, at least 10 minutes before session C ends; it counts for participation. Staff
+print the Phigrade PDF on cardstock, so it must keep the template's page size.
 Course template (Google Slides or PowerPoint, links in the project CLAUDE.md): a 3x1 header with
 title and names, nothing else below its line; content in a 3x3 grid of slides. File name
-`{GROUP NUMBER} - {PROJECT TITLE}`. Must include a brief, legible AI use and human work disclosure.
-Talk: 9 minutes plus 3 of Q&A, graded on length and on the whole group presenting, so each owner
-presents their slots (about 3 minutes each). Owners are a proposal by who built each piece; swap
+`1 - The Imitation Game`. Must include a brief, legible AI use and human work disclosure.
+Talk: 9 minutes (strict) plus 4 of Q&A, given 2-3 times to separate staff (restart from the top
+when one arrives), graded on length and on everyone speaking equally, so each owner presents their
+slots (about 3 minutes each). Owners are a proposal by who built each piece; swap
 freely. Each of us must still be able to explain any part of the code and results.
 
 | Slot | Content | Claims | Figure | Owner |
