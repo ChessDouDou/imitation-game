@@ -58,7 +58,7 @@ mlcourse.org/10423/project). Re-read the relevant section before calling a deliv
 | Midway exec summary, 3-4 pp (needs real baseline results) | Fri Nov 20, 11:59pm |
 | Liaison meeting 2 | Nov 28 - Dec 1 |
 | Poster PDF | Wed Dec 2, 11:59pm |
-| Poster session (all attend) | Fri Dec 4, 6:50-10pm |
+| Poster session (all attend) | Fri Dec 4 (handout 6:50-10pm, site 5:30-8:30pm; confirm on Ed) |
 | Final exec summary, 5-6 pp + code upload | Thu Dec 10, 11:59pm |
 No grace days on project work. Late: 1-5 days = 90/75/55/30/0%.
 
