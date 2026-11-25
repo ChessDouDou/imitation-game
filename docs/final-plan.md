@@ -3,11 +3,41 @@
 From handout 2.4 to 2.6 and `rubric/Final.csv`, `rubric/Poster.csv` (re-read both before calling
 either ready). Results freeze Tue Dec 1; every number comes from `results/`.
 
+## How we write it
+1. **Claims first.** `docs/claims.md` holds every claim with its number, source CSV, and figure. The
+   poster and the report quote from it, so numbers cannot drift between them. Change a number there
+   first, by PR.
+2. **Poster before report.** The poster forces the story into 9 slots; the report then adds the
+   prose, the code overview, the hours, and the research log.
+3. **Where:** poster in the Google Slides template (all three edit at once); report in Overleaf,
+   starting from a copy of `midway.tex`. Figures are the PNGs and PDFs in `results/figures/`.
+4. **Each person writes the parts they present** (slot owners below), in their own words. That
+   covers the Q&A rubric line and keeps the AI use disclosure true. AI help with wording is allowed
+   but goes in the disclosure.
+5. **No new experiments.** Decided Nov 25: everything the plan needs has run. The round-robin
+   compression is reported as a limitation (`docs/claims.md`), not chased before the freeze.
+
 ## Final executive summary (due Thu Dec 10, 11:59pm; submit by 6pm)
 5-6 pages excluding references; **over 6 is penalized**. Appendices allowed, but graders read the
 main 6 pages carefully and appendices only loosely, so nothing graded goes only in an appendix. Start
-from the midway (`midway.tex` in Overleaf) and extend it; it is 4 pages now, leaving about 2 pages for
-new results, code overview, timeline, and research log.
+from the midway (`midway.tex` in Overleaf) and extend it; it is 4 pages now, so sections 1-4 must
+shrink to make room. Page budget (main text, figures included):
+
+| Sections | Pages |
+|---|---|
+| Title box, 1 Introduction | 0.4 |
+| 2 Dataset, task, model (with the overview figure) | 0.6 |
+| 3 Related work | 0.6 |
+| 4 Methods | 0.8 |
+| 5 Experiments | 1.8 |
+| 6 Code overview | 0.4 |
+| 7 Timeline, human work, AI use | 0.4 |
+| 8 Research log | 0.6 |
+| 9 Conclusion, 10 Compute | 0.4 |
+
+Section owners (proposed, matching the poster): Andrew 1, 2, 6, 8 and the round-robin part of 5;
+Jeffrey 4, 9 and the GRPO part of 5; Leo 3, 10 and the RQ1/RQ2 part of 5. Section 7: each person
+fills in their own hours and AI use, then Andrew assembles the table.
 
 | Section (handout) | Source in the repo | New since the midway |
 |---|---|---|
@@ -26,23 +56,31 @@ new results, code overview, timeline, and research log.
 Timing the rubric asks for (`results/figures/timing.tex` and `grpo_convergence.pdf`, built from the CSVs): GRPO training time to convergence (`checkpoints/*/log.csv` wall times),
 eval time on test, and hardware specs (M5, A40, A100).
 
-## Poster (PDF due Wed Dec 2, 11:59pm; session Fri Dec 4, 6:50-10pm, all attend)
+## Poster (PDF due Wed Dec 2, 11:59pm; session Fri Dec 4, all attend)
+Session time is unconfirmed: the handout says 6:50-10pm, the live site (`/10423/project-presentations`,
+read Nov 25) says 5:30-8:30pm in GHC 6121 + 6115. Plan for 5:30pm until Ed confirms.
 Course template (Google Slides or PowerPoint, links in the project CLAUDE.md): a 3x1 header with
 title and names, nothing else below its line; content in a 3x3 grid of slides. File name
 `{GROUP NUMBER} - {PROJECT TITLE}`. Must include a brief, legible AI use and human work disclosure.
-Talk: 9 minutes plus 3 of Q&A; each of us must be able to explain any part of the code and results.
+Talk: 9 minutes plus 3 of Q&A, graded on length and on the whole group presenting, so each owner
+presents their slots (about 3 minutes each). Owners are a proposal by who built each piece; swap
+freely. Each of us must still be able to explain any part of the code and results.
 
-| Slot | Content | Figure |
-|---|---|---|
-| 1 | Problem: models predict human moves but do not play at rating k | Allie's study numbers |
-| 2 | Task, data, metric (implied Elo, noise floor) | overview figure from the midway |
-| 3 | Methods: per-bin tau(k), g(k) and GRPO density-ratio reward | reward equation |
-| 4 | RQ1: released models are miscalibrated | `calibration.pdf` |
-| 5 | RQ2: decoding fixes most bins, not the top | `rq2_calibration.pdf` |
-| 6 | RQ3: GRPO lowers sampling error, ceiling stays | `rq3_calibration.pdf`, `grpo_seeds.tex` |
-| 7 | Independent check: round-robin ratings | `roundrobin-methods-*_ratings.pdf` |
-| 8 | Trade-off: calibration vs move-match | `tradeoff.pdf` |
-| 9 | Takeaways, limitations, AI use and human work | none |
+| Slot | Content | Claims | Figure | Owner |
+|---|---|---|---|---|
+| 1 | Problem: models predict human moves but do not play at rating k | | Allie's study numbers | Andrew |
+| 2 | Task, data, metric (implied Elo, noise floor), Allie replication | C1, C2 | overview figure from the midway, `replication_table.tex` | Andrew |
+| 3 | Methods: per-bin tau(k), g(k) and GRPO density-ratio reward | | reward equation | Jeffrey |
+| 4 | RQ1: released models are miscalibrated | C3, C4 | `calibration.pdf` | Leo |
+| 5 | RQ2: decoding fixes most bins, not the top | C5, C6 | `rq2_calibration.pdf` | Leo |
+| 6 | RQ3: GRPO lowers sampling error, ceiling stays | C8-C11 | `rq3_calibration.pdf`, `grpo_seeds.tex` | Jeffrey |
+| 7 | Independent check: round-robin ratings, and why it is compressed | C12, C13 | `roundrobin-methods-*_ratings.pdf` | Andrew |
+| 8 | Trade-off: calibration vs move-match | C7 | `tradeoff.pdf` | Leo |
+| 9 | Takeaways, limitations, AI use and human work | limitations | none | Jeffrey |
+
+Before submitting: print or view the PDF at full size and check every figure label is readable
+(the figures are 3.2 in panels with 8-10 pt text, sized for the report; if they are too small, add
+a larger font size to `scripts/make_figures.py` and rebuild). Then a timed run-through: 9 minutes.
 
 ## Code upload (with the final report)
 Code only, never data. Decided Nov 22: `results/` counts as data (it holds generated game
@@ -55,9 +93,15 @@ the report links it (large open source libraries may be added, but it is not our
 ## Schedule
 | Date | Work | Owner |
 |---|---|---|
-| Nov 21-27 | Round-robin with tuned and GRPO bots; GRPO seeds; search on GRPO-medium | Andrew; Jeffrey; Leo |
-| by Nov 24 | Book liaison meeting 2 | all |
-| Nov 28-Dec 1 | Final test evaluation, results frozen Dec 1; liaison meeting 2 | all |
-| Nov 29-Dec 2 | Poster | all |
+| Nov 21 | Round-robin with tuned and GRPO bots; GRPO seeds; search on GRPO-medium (all done) | Andrew; Jeffrey; Leo |
+| Nov 25 | Claims sheet, writing plan | Andrew |
+| now (was due Nov 24) | Book liaison meeting 2 | all |
+| by Nov 29 | Fill in your own rows of `docs/hours.md` (every TODO) | each |
+| Nov 26-29 | Poster draft, one owner per slot | owners |
+| Nov 28-Dec 1 | Liaison meeting 2: bring the poster draft; results frozen Dec 1 | all |
+| Dec 2, by 6pm | Poster final check (sizes, disclosure, file name), submit on Phigrade | Andrew |
+| Dec 3 | Timed rehearsal | all |
 | Dec 4 | Poster session | all |
-| Dec 3-10 | Final report: experiments and research log first, then code overview, timeline, conclusion | all |
+| Dec 5-7 | Final report draft: experiments and research log first, then code overview (at the commit tagged `final`), timeline, conclusion, compute totals | section owners |
+| Dec 8-9 | Full read by all three against `rubric/Final.csv` and the 6-page limit; fixes | all |
+| Dec 10, by 6pm | Report PDF and `code.zip` on Phigrade | Andrew |

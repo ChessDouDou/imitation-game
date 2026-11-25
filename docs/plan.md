@@ -1,14 +1,14 @@
 # Project plan (Nov 13 to Dec 10)
 
-What needs to be done and when. Owners are in the midway's plan table. Last updated Sat Nov 21.
+What needs to be done and when. Owners are in the midway's plan table. Last updated Wed Nov 25.
 
 ## Milestones
 | Date | Deliverable | Weight |
 |---|---|---|
 | Fri Nov 20, 11:59pm | Midway exec summary, 3-4 pp | 20% |
-| Nov 28 - Dec 1 | Liaison meeting 2 (book by Nov 24) | |
+| Nov 28 - Dec 1 | Liaison meeting 2 (book now; target was Nov 24) | |
 | Wed Dec 2, 11:59pm | Poster PDF | 20% |
-| Fri Dec 4, 6:50-10pm | Poster session (all attend, 9 min talk + 3 min Q&A) | |
+| Fri Dec 4 (handout 6:50-10pm, site 5:30-8:30pm; confirm on Ed) | Poster session (all attend, 9 min talk + 3 min Q&A) | |
 | Thu Dec 10, 11:59pm | Final exec summary, 5-6 pp, and code upload | 32.5% + 10% |
 Internal deadline for every deliverable: submit by 6pm on the due date. No grace days.
 Other conflicts: Thanksgiving Thu Nov 26, Quiz 6 Mon Nov 30.
@@ -78,6 +78,8 @@ Review checks:
 | Nov 19 | Delta is the team's shared data location (Andrew's `/work` folder, group-readable; `setup.sh` symlinks it); Google Drive becomes a frozen backup | No copying; same files for everyone; Drive only matters if Delta is lost |
 | Nov 19 | Week-2+ GPU runs move to NCSA Delta (A40s, free course allocation) instead of Colab or Andrew's PC | Free, about 10x faster than the Mac, jobs run in parallel and up to 48 h; set up and tested Nov 19 (`docs/delta.md`) |
 | Nov 20 | Week-3 owners: round-robin (Andrew), GRPO seeds (Jeffrey), search on GRPO-medium (Leo) | Set in the midway plan table |
+| Nov 25 | No new experiments; the round-robin compression goes in the poster and report as a limitation | Its likely causes need a new anchored bot pool, which would not land before the Dec 1 freeze; the order of methods already agrees with implied Elo |
+| Nov 25 | Poster and report quote numbers only from `docs/claims.md`; each person writes and presents the parts they own | One checked source for every number; the rubric grades whole-group presenting and Q&A understanding |
 
 ## Midway (Nov 19-20)
 **Overnight pipeline (done):** `scripts/run_midway.sh` ran RQ1, RQ2 (Allie-small), the global
@@ -142,17 +144,15 @@ results; tuned bots beat T=1 on both axes for every model).
 | Stretch: Maia Testset build, Maia-2 replication (53.25%) | Row in replication table |
 
 ## Week 3: final results (Nov 28 - Dec 1)
-- Final test-split evaluation of every method. **Results frozen Tue Dec 1.**
+- Every run finished Nov 21; no new experiments (decided Nov 25). **Results frozen Tue Dec 1.**
 - Liaison meeting 2. Everyone ready to explain every part of the code.
 - Main figures: calibration error per bin by method; move-match vs calibration frontier;
   replication table; ms/move.
 
-## Poster (Dec 1-4)
-- Dec 1-2: build from template (3x3 slides under 3x1 header, nothing below header line), file
-  named `{GROUP NUMBER} - {PROJECT TITLE}`.
-- Must cover motivation, methods, results with error analysis, and a brief legible AI-use and
-  human-work disclosure.
-- Dec 3: rehearse the 9-minute talk; everyone can answer questions on every part.
+## Poster (Nov 26 - Dec 4)
+Slot layout, owners, and checks are in `docs/final-plan.md`; numbers come from `docs/claims.md`.
+Must cover motivation, methods, results with error analysis, and a brief legible AI-use and
+human-work disclosure. Dec 3: rehearse the 9-minute talk; everyone can answer questions on every part.
 
 ## Final report and code (Dec 5-10)
 Sections: 1 Intro; 2 Dataset and Task; 3 Related Work (8+); 4 Methods; 5 Experiments (pilots,
