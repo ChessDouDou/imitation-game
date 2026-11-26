@@ -85,7 +85,7 @@ freely. Each of us must still be able to explain any part of the code and result
 
 Draft built Nov 25 in our copy of the Google Slides template (deck `1 - The Imitation Game`, link in
 the project CLAUDE.md): 3 header slides, then the 9 slots above. Figures come from
-`results/figures/poster/` (`python scripts/make_poster_figures.py`: fewer, smaller panels, so labels
+`results/figures/poster/` (`python scripts/make_poster_figures.py`: fewer, smaller, taller panels at 300 dpi, so labels
 read about 1.5x larger than the report versions). Owners revise their slots in their own words.
 Before submitting: File > Download > PDF (keeps the 11 x 8.5 in template size; the file is named
 after the deck), check every label at full size, then a timed run-through: 9 minutes.

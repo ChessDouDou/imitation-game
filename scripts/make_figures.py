@@ -23,6 +23,8 @@ STYLES = {
 }
 PAPER_MOVE_MATCH = {"allie-medium": 55.7}
 PANEL_IN = 3.2
+PANEL_ASPECT = 1.0
+PNG_DPI = 200
 
 
 def elo_columns(df: pd.DataFrame, prefix: str = "") -> list[tuple[int, str]]:
@@ -42,7 +44,7 @@ def style_axes(ax) -> None:
 
 
 def new_figure(n_panels: int, sharey: bool = True):
-    fig, axes = plt.subplots(1, n_panels, figsize=(PANEL_IN * n_panels, PANEL_IN), sharey=sharey, squeeze=False)
+    fig, axes = plt.subplots(1, n_panels, figsize=(PANEL_IN * n_panels, PANEL_IN * PANEL_ASPECT), sharey=sharey, squeeze=False)
     fig.patch.set_facecolor(SURFACE)
     for ax in axes[0]:
         style_axes(ax)
@@ -88,7 +90,7 @@ def save(fig, axes, out: Path) -> None:
     fig.legend([handles[l] for l in labels], labels, loc="lower center", ncol=ncol, frameon=False, fontsize=8, labelcolor=INK_2)
     fig.tight_layout(rect=(0, 0.07 * rows, 1, 1))
     fig.savefig(out, facecolor=SURFACE, metadata={"CreationDate": None})
-    fig.savefig(out.with_suffix(".png"), dpi=200, facecolor=SURFACE)
+    fig.savefig(out.with_suffix(".png"), dpi=PNG_DPI, facecolor=SURFACE)
     plt.close(fig)
 
 
