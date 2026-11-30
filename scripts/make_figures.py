@@ -21,6 +21,9 @@ STYLES = {
     "grpo+schedule": {"color": "#e87ba4", "marker": "v", "label": "GRPO + tau(k), g(k)"},
     "grpo-exact+schedule": {"color": "#e87ba4", "marker": "P", "label": "GRPO (exact) + tau(k), g(k)"},
 }
+BASELINE = {"color": "#eb6834", "marker": "s", "label": "base model, sampling (T=1)", "linestyle": "--", "alpha": 0.55}
+DISPLAY: dict[str, str] = {}
+MARKER_AREA = 40
 PAPER_MOVE_MATCH = {"allie-medium": 55.7}
 PANEL_IN = 3.2
 PANEL_ASPECT = 1.0
@@ -54,7 +57,7 @@ def new_figure(n_panels: int, sharey: bool = True):
 def plot_series(ax, ks, values, style: dict) -> None:
     ax.plot(
         ks, values, color=style["color"], marker=style["marker"], markersize=5, linewidth=2,
-        markeredgecolor=SURFACE, label=style["label"],
+        markeredgecolor=SURFACE, label=style["label"], linestyle=style.get("linestyle", "-"), alpha=style.get("alpha", 1),
     )
 
 
@@ -73,7 +76,7 @@ def plot_reference(ax, ks, human: pd.Series | None, cols) -> None:
 
 def label_panel(ax, title: str, ks, ylabel: str | None = None) -> None:
     ax.set_xticks(list(ks) if len(ks) <= 5 else list(ks)[::2])
-    ax.set_title(title, color=INK, fontsize=10)
+    ax.set_title(DISPLAY.get(title, title), color=INK, fontsize=10)
     ax.set_xlabel("target rating k", color=INK_2, fontsize=9)
     if ylabel:
         ax.set_ylabel(ylabel, color=INK_2, fontsize=9)
@@ -106,7 +109,8 @@ def human_row(df: pd.DataFrame) -> pd.Series | None:
     return None if human.empty else human.iloc[0]
 
 
-def calibration_figure(df: pd.DataFrame, out: Path, prefix: str = "") -> None:
+def calibration_figure(df: pd.DataFrame, out: Path, prefix: str = "", baseline: pd.DataFrame | None = None) -> None:
+    """With baseline rows, each grpo-<model> panel also shows <model>'s own line for comparison."""
     if prefix:
         df = df.drop(columns=[c for c in df.columns if c.startswith("ci_")])
     cols = elo_columns(df, prefix)
@@ -115,6 +119,9 @@ def calibration_figure(df: pd.DataFrame, out: Path, prefix: str = "") -> None:
     fig, axes = new_figure(len(configs))
     for ax, config in zip(axes, configs):
         plot_reference(ax, ks, human_row(df), cols)
+        if baseline is not None:
+            for _, row in baseline[baseline["config"] == config.removeprefix("grpo-")].iterrows():
+                plot_series(ax, ks, [row[c] for _, c in cols], BASELINE)
         for _, row in df[df["config"] == config].iterrows():
             plot_band(ax, ks, row, STYLES[row["strategy"]]["color"])
             plot_series(ax, ks, [row[c] for _, c in cols], STYLES[row["strategy"]])
@@ -284,11 +291,11 @@ def tradeoff_figure(points: pd.DataFrame, noise_floor: float | None, out: Path) 
             p = points[(points["model"] == model) & (points["method"] == method)]
             style = STYLES[method]
             ax.scatter(
-                p["cal_error"], 100 * p["move_match"], color=style["color"], marker=style["marker"], s=40,
+                p["cal_error"], 100 * p["move_match"], color=style["color"], marker=style["marker"], s=MARKER_AREA,
                 edgecolors=SURFACE, linewidths=1, label=style["label"], zorder=3,
             )
         ax.set_xlim(left=0)
-        ax.set_title(model, color=INK, fontsize=10)
+        ax.set_title(DISPLAY.get(model, model), color=INK, fontsize=10)
         ax.set_xlabel("calibration error (Elo)", color=INK_2, fontsize=9)
         if ax is axes[0]:
             ax.set_ylabel("move-match (%)", color=INK_2, fontsize=9)
