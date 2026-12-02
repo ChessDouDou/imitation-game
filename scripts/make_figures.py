@@ -268,17 +268,21 @@ def roundrobin_table(ratings: pd.DataFrame, out: Path) -> None:
 
 def tradeoff_points(rq1: pd.DataFrame, rq3: pd.DataFrame | None, rq2: dict[str, pd.DataFrame]) -> pd.DataFrame:
     """Calibration error (expected loss for schedules, as in the RQ2 selection) against move-match
-    of the moves actually played, one point per model and method on the test split."""
+    of the moves actually played, one point per model and method on the test split. GRPO points are
+    the mean over its seeds, with the seed sd."""
     points = []
     for _, row in rq1[rq1["config"] != "human"].iterrows():
         points.append((row["config"], row["strategy"], row["cal_error"], row["move_match"]))
     if rq3 is not None:
-        for _, row in rq3[(rq3["strategy"] == "temperature") & rq3["config"].isin("grpo-" + rq1["config"])].iterrows():
-            points.append((row["config"].removeprefix("grpo-"), "grpo", row["cal_error"], row["move_match"]))
+        runs = rq3[rq3["strategy"] == "temperature"].assign(base=lambda d: d["config"].str.replace(r"-seed\d+$", "", regex=True))
+        for base, group in runs[runs["base"].isin("grpo-" + rq1["config"])].groupby("base", sort=False):
+            points.append((base.removeprefix("grpo-"), "grpo", group["cal_error"].mean(), group["move_match"].mean(),
+                           len(group), group["cal_error"].std(), group["move_match"].std()))
     for name, sched in rq2.items():
         model = name.removeprefix("grpo-").removesuffix("-exact")
         points.append((model, schedule_method(name), (sched["implied_elo"] - sched["k"]).abs().mean(), sched["move_match_sampled"].mean()))
-    return pd.DataFrame(points, columns=["model", "method", "cal_error", "move_match"])
+    columns = ["model", "method", "cal_error", "move_match", "n_seeds", "cal_error_sd", "move_match_sd"]
+    return pd.DataFrame([p + (float("nan"),) * (len(columns) - len(p)) for p in points], columns=columns)
 
 
 def tradeoff_figure(points: pd.DataFrame, noise_floor: float | None, out: Path) -> None:
@@ -289,10 +293,19 @@ def tradeoff_figure(points: pd.DataFrame, noise_floor: float | None, out: Path) 
             ax.axvline(noise_floor, color=MUTED, linewidth=1, linestyle="--", label="noise floor")
         for method in [m for m in STYLES if m in set(points["method"])]:
             p = points[(points["model"] == model) & (points["method"] == method)]
+            if p.empty:
+                continue
             style = STYLES[method]
+            label = style["label"]
+            if method == "grpo" and p["n_seeds"].max() > 1:
+                label += f", mean of {int(p['n_seeds'].max())} seeds"
+                ax.errorbar(
+                    p["cal_error"], 100 * p["move_match"], xerr=p["cal_error_sd"], yerr=100 * p["move_match_sd"],
+                    fmt="none", ecolor=style["color"], elinewidth=1.2, capsize=3, zorder=2,
+                )
             ax.scatter(
                 p["cal_error"], 100 * p["move_match"], color=style["color"], marker=style["marker"], s=MARKER_AREA,
-                edgecolors=SURFACE, linewidths=1, label=style["label"], zorder=3,
+                edgecolors=SURFACE, linewidths=1, label=label, zorder=3,
             )
         ax.set_xlim(left=0)
         ax.set_title(DISPLAY.get(model, model), color=INK, fontsize=10)
@@ -419,7 +432,8 @@ def main() -> None:
             print(f"wrote {out_dir / path.stem}.tex")
 
     if rq1 is not None:
-        points = tradeoff_points(rq1, pd.read_csv(rq3) if rq3.exists() else None, rq2)
+        grpo_runs = [pd.read_csv(p) for p in sorted(results.glob("rq3*.csv"))]
+        points = tradeoff_points(rq1, pd.concat(grpo_runs, ignore_index=True) if grpo_runs else None, rq2)
         points.to_csv(out_dir / "tradeoff.csv", index=False)
         human = human_row(rq1)
         tradeoff_figure(points, None if human is None else human["cal_error"], out_dir / "tradeoff.pdf")
