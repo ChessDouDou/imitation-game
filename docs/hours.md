@@ -33,3 +33,11 @@ Earlier work (proposal, liaison meeting 1, reading papers) is not in git, so add
 | 2026-11-22 | Andrew | understanding code, writing new code | 2.0 | Code audit and fixes (PRs #52, #53) |
 | 2026-11-25 | Andrew | writing | 1.5 | Claims sheet checked against results, poster and report plan, poster session details (PRs #54, #55) |
 | 2026-11-28 | Jeffrey | understanding code | 1.0 | Went through reviewer questions on the metric, GRPO checkpoint selection, and the round-robin |
+| 2026-11-04 | Leo | reading | 0.5 | Read the project handout against our proposal: difficulty and the work split |
+| 2026-11-20 | Leo | writing | 2.0 | Midway review against the handout and rubric: fixed the interval width (140 to 167-315 on test) and the plan paragraph |
+| 2026-11-24 | Leo | writing | 2.0 | Split reviewer questions with Jeffrey (Nov 24); answered the question on move prediction vs playing at rating k (Nov 25) |
+| 2026-12-01 | Leo | understanding code | 2.5 | Project walkthrough: decoding, implied Elo, RL and GRPO, Stockfish cache |
+| 2026-12-02 | Leo | understanding code | 1.0 | dev and test splits, rating bins, target k, global sweep vs per-bin search |
+| 2026-12-02 | Leo | understanding code | 0.75 | implied Elo, round-robin assess strength, balanced positions |
+| 2026-12-02 | Leo | experiment scripts | 1.0 | Updated `tradeoff_points` and `tradeoff_figure` in `scripts/make_figures.py` (and unit test) to plot the GRPO 3-seed mean with seed sd error bars so poster panel 8 matches panels 6 and 9 (140 / 106); verified means against `grpo_seeds.tex` and C8 |
+| 2026-12-02 | Leo | compiling results | 1.0 | Audited `docs/claims.md` (C1-C13) against `results/*.csv` and updated C7-C13 (seed-0 vs 3-seed numbers, sampled vs expected schedule move-match, sources, rounding); capped `tradeoff_figure` legend columns (`max_ncol=4`) in `scripts/make_figures.py` and rebuilt `results/figures/tradeoff.{pdf,png}` to fix clipped legend; checked poster slides against `docs/claims.md` |

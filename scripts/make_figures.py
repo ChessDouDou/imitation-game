@@ -82,13 +82,15 @@ def label_panel(ax, title: str, ks, ylabel: str | None = None) -> None:
         ax.set_ylabel(ylabel, color=INK_2, fontsize=9)
 
 
-def save(fig, axes, out: Path) -> None:
+def save(fig, axes, out: Path, max_ncol: int | None = None) -> None:
     handles, labels = {}, []
     for ax in axes:
         for h, label in zip(*ax.get_legend_handles_labels()):
             handles.setdefault(label, h)
     labels = list(handles)
     ncol = min(len(labels), 2 * len(axes), int(fig.get_figwidth() / 1.6)) if len(axes) > 1 else 2
+    if max_ncol is not None:
+        ncol = min(ncol, max_ncol)
     rows = -(-len(labels) // ncol)
     fig.legend([handles[l] for l in labels], labels, loc="lower center", ncol=ncol, frameon=False, fontsize=8, labelcolor=INK_2)
     fig.tight_layout(rect=(0, 0.07 * rows, 1, 1))
@@ -312,7 +314,7 @@ def tradeoff_figure(points: pd.DataFrame, noise_floor: float | None, out: Path) 
         ax.set_xlabel("calibration error (Elo)", color=INK_2, fontsize=9)
         if ax is axes[0]:
             ax.set_ylabel("move-match (%)", color=INK_2, fontsize=9)
-    save(fig, axes, out)
+    save(fig, axes, out, max_ncol=4)
 
 
 HARDWARE = {"mps": "Apple M5 (MPS)"}
