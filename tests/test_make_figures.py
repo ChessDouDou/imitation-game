@@ -60,6 +60,7 @@ def test_tradeoff_points_take_one_point_per_model_and_method() -> None:
         [
             {"config": "grpo-allie-small", "strategy": "greedy", "cal_error": 380.0, "move_match": 0.55},
             {"config": "grpo-allie-small", "strategy": "temperature", "cal_error": 154.0, "move_match": 0.44},
+            {"config": "grpo-allie-small-seed1", "strategy": "temperature", "cal_error": 134.0, "move_match": 0.46},
             {"config": "grpo-allie-small-exact", "strategy": "temperature", "cal_error": 130.0, "move_match": 0.44},
         ]
     )
@@ -69,10 +70,13 @@ def test_tradeoff_points_take_one_point_per_model_and_method() -> None:
     assert got == {
         ("allie-small", "greedy"): (394.0, 0.54),
         ("allie-small", "temperature"): (177.0, 0.42),
-        ("allie-small", "grpo"): (154.0, 0.44),
+        ("allie-small", "grpo"): (pytest.approx(144.0), pytest.approx(0.45)),
         ("allie-small", "schedule"): (75.0, 0.45),
         ("allie-small", "grpo-exact+schedule"): (75.0, 0.45),
     }
+    grpo = points.set_index("method").loc["grpo"]
+    assert grpo["n_seeds"] == 2
+    assert grpo["cal_error_sd"] == pytest.approx(14.142, abs=1e-3)
     medium = make_figures.tradeoff_points(rq1.replace("allie-small", "allie-medium"), None, {"grpo-allie-medium": sched})
     assert "grpo+schedule" in set(medium["method"])
 
