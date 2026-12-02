@@ -1,0 +1,565 @@
+<title>Bot Match Replay</title>
+<style>
+:root {
+  --bg: #f3f6f7;
+  --surface: #ffffff;
+  --ink: #14212b;
+  --muted: #556673;
+  --line: #d5dde2;
+  --accent: #0b6b6b;
+  --accent-ink: #ffffff;
+  --warn-bg: #fdecea;
+  --warn-ink: #8a1c12;
+  --win: #0b6b6b;
+  --loss: #a33a2b;
+  --sq-light: #dfe6e1;
+  --sq-dark: #7e9d9b;
+  --sq-hi-light: #f1d98a;
+  --sq-hi-dark: #c9ad52;
+  --piece-white: #fbfbf8;
+  --piece-white-edge: #10181e;
+  --piece-black: #10181e;
+  --row-hover: #e8eff1;
+  --row-active: #d6ebe9;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f171d;
+    --surface: #17222a;
+    --ink: #e6edf1;
+    --muted: #9aabb7;
+    --line: #2b3a45;
+    --accent: #5cc7c0;
+    --accent-ink: #0f171d;
+    --warn-bg: #3a1c19;
+    --warn-ink: #ffb4a8;
+    --win: #5cc7c0;
+    --loss: #f08f7f;
+    --sq-light: #c8d3ce;
+    --sq-dark: #6f8f8d;
+    --sq-hi-light: #e3c873;
+    --sq-hi-dark: #b39744;
+    --piece-white: #fbfbf8;
+    --piece-white-edge: #10181e;
+    --piece-black: #10181e;
+    --row-hover: #1e2c36;
+    --row-active: #1d3a3c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f171d;
+  --surface: #17222a;
+  --ink: #e6edf1;
+  --muted: #9aabb7;
+  --line: #2b3a45;
+  --accent: #5cc7c0;
+  --accent-ink: #0f171d;
+  --warn-bg: #3a1c19;
+  --warn-ink: #ffb4a8;
+  --win: #5cc7c0;
+  --loss: #f08f7f;
+  --sq-light: #c8d3ce;
+  --sq-dark: #6f8f8d;
+  --sq-hi-light: #e3c873;
+  --sq-hi-dark: #b39744;
+  --piece-white: #fbfbf8;
+  --piece-white-edge: #10181e;
+  --piece-black: #10181e;
+  --row-hover: #1e2c36;
+  --row-active: #1d3a3c;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  padding-block: 24px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  overflow-x: hidden;
+}
+.page { max-width: 1120px; margin: 0 auto; }
+h1 { font-size: 1.6rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+h2 { font-size: 1rem; margin: 0 0 8px; }
+.lede { color: var(--muted); margin: 0 0 20px; }
+.layout { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .board-col { position: sticky; top: 16px; }
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  min-width: 0;
+}
+.side { display: grid; gap: 16px; min-width: 0; }
+.controls { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 560px) { .controls { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+label { display: grid; gap: 4px; font-size: 0.85rem; color: var(--muted); min-width: 0; }
+select, button {
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 10px;
+  min-width: 0;
+  max-width: 100%;
+}
+select { width: 100%; }
+button { cursor: pointer; }
+button:hover { background: var(--row-hover); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.presets button { font-size: 0.85rem; }
+.headline { font-size: 1.05rem; font-weight: 600; margin: 0 0 6px; }
+.sub { margin: 0 0 6px; }
+.note { color: var(--muted); font-size: 0.85rem; margin: 0; }
+.wdl { display: flex; gap: 16px; flex-wrap: wrap; margin: 8px 0; font-variant-numeric: tabular-nums; }
+.wdl b { font-size: 1.1rem; }
+.games { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.grow {
+  display: grid;
+  grid-template-columns: 2.5em minmax(0, 1fr) 4.5em 4.5em;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-radius: 6px;
+  padding: 6px 8px;
+  background: transparent;
+  font-variant-numeric: tabular-nums;
+}
+.grow span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ghead { color: var(--muted); font-size: 0.8rem; padding-bottom: 2px; border-bottom: 1px solid var(--line); border-radius: 0; }
+.grow[aria-current="true"] { background: var(--row-active); }
+.r-win { color: var(--win); font-weight: 600; }
+.r-loss { color: var(--loss); font-weight: 600; }
+.r-draw { color: var(--muted); font-weight: 600; }
+.player { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-weight: 600; min-width: 0; }
+.player span:last-child { overflow-wrap: anywhere; }
+.swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--piece-white-edge); flex: none; }
+.swatch.w { background: var(--piece-white); }
+.swatch.b { background: var(--piece-black); border-color: var(--muted); }
+.board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.sq { position: relative; display: flex; align-items: center; justify-content: center; line-height: 1; }
+.sq.l { background: var(--sq-light); }
+.sq.d { background: var(--sq-dark); }
+.sq.l.hi { background: var(--sq-hi-light); }
+.sq.d.hi { background: var(--sq-hi-dark); }
+.pc { font-size: 10.5cqi; font-family: "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", "Noto Sans Symbols2", serif; font-variant-emoji: text; user-select: none; }
+.pc.w { color: var(--piece-white); -webkit-text-stroke: 1.2px var(--piece-white-edge); paint-order: stroke fill; text-shadow: 0 0 1px var(--piece-white-edge); }
+.pc.b { color: var(--piece-black); }
+.coord { position: absolute; font-size: 2.2cqi; font-weight: 600; opacity: 0.75; color: var(--piece-black); }
+.coord.f { right: 3%; bottom: 2%; }
+.coord.r { left: 4%; top: 3%; }
+.transport { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
+.transport button { min-width: 2.6em; }
+.transport label { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.transport select { width: auto; }
+.counter { margin: 8px 0 0; font-variant-numeric: tabular-nums; color: var(--muted); }
+.final { margin: 4px 0 0; font-weight: 600; min-height: 1.45em; }
+.status { color: var(--muted); font-size: 0.85rem; margin: 16px 0 0; }
+.status.bad { color: var(--warn-ink); background: var(--warn-bg); padding: 8px 12px; border-radius: 6px; font-weight: 600; }
+.empty { color: var(--muted); margin: 0; }
+</style>
+
+<div class="page">
+  <h1>Bot Match Replay</h1>
+  <p class="lede">Every game our bots played against each other. Each bot is asked to play at a target rating.</p>
+
+  <div class="layout">
+    <div class="side">
+      <section class="card" aria-label="Choose bots">
+        <div class="controls">
+          <label for="model">Model
+            <select id="model">
+              <option value="medium" selected>Allie-medium</option>
+              <option value="small">Allie-small</option>
+            </select>
+          </label>
+          <label for="bot-a">Bot A <select id="bot-a"></select></label>
+          <label for="bot-b">Bot B <select id="bot-b"></select></label>
+        </div>
+        <div class="presets" id="presets"></div>
+      </section>
+
+      <section class="card" aria-live="polite" id="summary"></section>
+
+      <section class="card">
+        <h2>Games between these bots</h2>
+        <div id="game-list"></div>
+      </section>
+    </div>
+
+    <div class="board-col">
+      <section class="card" aria-label="Board">
+        <div class="player" id="top-player"></div>
+        <div class="board" id="board" role="img" aria-label="Chess board"></div>
+        <div class="player" id="bottom-player"></div>
+        <div class="transport">
+          <button type="button" id="btn-first" aria-label="First move">|&lt;</button>
+          <button type="button" id="btn-back" aria-label="Back one move">&lt;</button>
+          <button type="button" id="btn-play" aria-label="Play">Play</button>
+          <button type="button" id="btn-fwd" aria-label="Forward one move">&gt;</button>
+          <button type="button" id="btn-last" aria-label="Last move">&gt;|</button>
+          <label for="speed">Speed
+            <select id="speed">
+              <option value="1">1 move/s</option>
+              <option value="2" selected>2 moves/s</option>
+              <option value="4">4 moves/s</option>
+              <option value="8">8 moves/s</option>
+            </select>
+          </label>
+        </div>
+        <p class="counter" id="counter">Pick a game from the list.</p>
+        <p class="final" id="final"></p>
+      </section>
+    </div>
+  </div>
+
+  <p class="status" id="status">Loading games.</p>
+</div>
+
+<script>
+const METHOD_NAMES = { greedy: "Greedy", temperature: "Sampling (T = 1)", schedule: "Per-rating schedule", grpo: "GRPO" };
+const METHOD_ORDER = ["greedy", "temperature", "schedule", "grpo"];
+const GLYPHS = { k: "\u265A", q: "\u265B", r: "\u265C", b: "\u265D", n: "\u265E", p: "\u265F" };
+const $ = (id) => document.getElementById(id);
+const fmt = (x, d = 0) => x.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+
+function startBoard() {
+  const back = "rnbqkbnr";
+  const b = Array.from({ length: 8 }, () => Array(8).fill(null));
+  for (let f = 0; f < 8; f++) {
+    b[0][f] = back[f].toUpperCase();
+    b[1][f] = "P";
+    b[6][f] = "p";
+    b[7][f] = back[f];
+  }
+  return b;
+}
+
+function applyMove(b, uci) {
+  const f = uci.charCodeAt(0) - 97, r = uci.charCodeAt(1) - 49;
+  const tf = uci.charCodeAt(2) - 97, tr = uci.charCodeAt(3) - 49;
+  let piece = b[r][f];
+  const kind = piece.toLowerCase();
+  if (kind === "k" && Math.abs(tf - f) === 2) {
+    const [rf, rt] = tf === 6 ? [7, 5] : [0, 3];
+    b[r][rt] = b[r][rf];
+    b[r][rf] = null;
+  }
+  if (kind === "p" && tf !== f && b[tr][tf] === null) b[r][tf] = null;
+  if (uci.length === 5) piece = piece === "P" ? uci[4].toUpperCase() : uci[4];
+  b[tr][tf] = piece;
+  b[r][f] = null;
+}
+
+function placement(b) {
+  const ranks = [];
+  for (let r = 7; r >= 0; r--) {
+    let s = "", empty = 0;
+    for (let f = 0; f < 8; f++) {
+      if (b[r][f] === null) { empty++; continue; }
+      if (empty) { s += empty; empty = 0; }
+      s += b[r][f];
+    }
+    if (empty) s += empty;
+    ranks.push(s);
+  }
+  return ranks.join("/");
+}
+
+function replay(moves, plies) {
+  const b = startBoard();
+  for (let i = 0; i < plies; i++) applyMove(b, moves[i]);
+  return b;
+}
+
+const cache = {};
+const state = { model: "medium", a: null, b: null, pair: [], game: null, ply: 0, timer: null };
+
+function botLabel(bot) { return `${METHOD_NAMES[bot.method]}, asked for ${bot.k}`; }
+function botPhrase(bot) { return `${METHOD_NAMES[bot.method]} asked for ${bot.k}`; }
+function botShort(bot) { return `${METHOD_NAMES[bot.method]} ${bot.k}`; }
+
+function sortedBots(data) {
+  return data.bots.map((bot, i) => ({ ...bot, i }))
+    .sort((x, y) => METHOD_ORDER.indexOf(x.method) - METHOD_ORDER.indexOf(y.method) || x.k - y.k);
+}
+
+function findBot(data, method, k) { return data.bots.findIndex((b) => b.method === method && b.k === k); }
+
+async function loadModel(model) {
+  if (!cache[model]) {
+    const res = await fetch(`games-${model}.json`);
+    if (!res.ok) throw new Error(`games-${model}.json: ${res.status}`);
+    const data = await res.json();
+    data.games = data.games.map(([w, b, result, moves, fen]) => ({ w, b, result, moves: moves.split(" "), fen }));
+    data.bad = data.games.filter((g) => placement(replay(g.moves, g.moves.length)) !== g.fen).length;
+    cache[model] = data;
+  }
+  return cache[model];
+}
+
+function showStatus(data) {
+  const el = $("status");
+  const n = data.games.length;
+  if (data.bad === 0) {
+    el.className = "status";
+    el.textContent = `All ${fmt(n)} games replay correctly.`;
+  } else {
+    el.className = "status bad";
+    el.textContent = `Warning: ${fmt(data.bad)} of ${fmt(n)} games do not replay to the stored final position. The board may be wrong for those games.`;
+  }
+}
+
+function fillSelectors(data) {
+  for (const id of ["bot-a", "bot-b"]) {
+    const sel = $(id);
+    sel.innerHTML = "";
+    for (const bot of sortedBots(data)) {
+      const opt = document.createElement("option");
+      opt.value = bot.name;
+      opt.textContent = botLabel(bot);
+      sel.appendChild(opt);
+    }
+  }
+}
+
+function fillPresets(data) {
+  const box = $("presets");
+  box.innerHTML = "";
+  const presets = METHOD_ORDER.map((m) => [`${METHOD_NAMES[m]}: 1100 vs 2300`, [m, 1100], [m, 2300]]);
+  presets.push(["Greedy 1100 vs Sampling 2300", ["greedy", 1100], ["temperature", 2300]]);
+  for (const [text, a, b] of presets) {
+    const ia = findBot(data, ...a), ib = findBot(data, ...b);
+    if (ia < 0 || ib < 0) continue;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = text;
+    btn.addEventListener("click", () => setPair(data.bots[ia].name, data.bots[ib].name));
+    box.appendChild(btn);
+  }
+}
+
+function setPair(nameA, nameB) {
+  $("bot-a").value = nameA;
+  $("bot-b").value = nameB;
+  renderPair();
+}
+
+function scoreFor(game, ia) { return game.w === ia ? game.result : 1 - game.result; }
+
+function renderPair() {
+  const data = cache[state.model];
+  const ia = data.bots.findIndex((b) => b.name === $("bot-a").value);
+  const ib = data.bots.findIndex((b) => b.name === $("bot-b").value);
+  state.a = ia;
+  state.b = ib;
+  const A = data.bots[ia], B = data.bots[ib];
+  const summary = $("summary");
+  const list = $("game-list");
+  stop();
+  state.pair = ia === ib ? [] : data.games.filter((g) => (g.w === ia && g.b === ib) || (g.w === ib && g.b === ia));
+
+  if (ia === ib) {
+    summary.innerHTML = `<p class="headline">There are no games between a bot and itself.</p><p class="note">Pick two different bots.</p>`;
+    list.innerHTML = `<p class="empty">No games to show.</p>`;
+    clearBoard();
+    return;
+  }
+
+  const n = state.pair.length;
+  const scores = state.pair.map((g) => scoreFor(g, ia));
+  const points = scores.reduce((s, x) => s + x, 0);
+  const wins = scores.filter((x) => x === 1).length;
+  const draws = scores.filter((x) => x === 0.5).length;
+  const losses = scores.filter((x) => x === 0).length;
+  const gap = A.k - B.k;
+  const expected = n / (1 + 10 ** (-gap / 400));
+  const who = gap < 0 ? "the lower-rated bot" : gap > 0 ? "the higher-rated bot" : "each bot";
+  const gapText = gap === 0 ? "the same target" : `a gap of ${fmt(Math.abs(gap))}`;
+
+  summary.innerHTML = "";
+  const add = (tag, cls, text) => { const el = document.createElement(tag); el.className = cls; el.textContent = text; summary.appendChild(el); return el; };
+  add("p", "headline", `${botPhrase(A)} scored ${fmt(points, points % 1 ? 1 : 0)} / ${n} against ${botPhrase(B)}.`);
+  add("p", "sub", `If both played at their target ratings (${gapText}), ${who} would score about ${fmt(expected, 1)} of ${n}.`);
+  const wdl = add("div", "wdl", "");
+  wdl.innerHTML = `<span><b>${wins}</b> ${wins === 1 ? "win" : "wins"}</span><span><b>${draws}</b> ${draws === 1 ? "draw" : "draws"}</span><span><b>${losses}</b> ${losses === 1 ? "loss" : "losses"}</span><span class="note" style="align-self:center">for Bot A</span>`;
+  add("p", "sub", `Fitted ratings: ${botShort(A)} is rated ${fmt(A.rating)} (95% interval ${fmt(A.ci_lo)} to ${fmt(A.ci_hi)}). ${botShort(B)} is rated ${fmt(B.rating)} (${fmt(B.ci_lo)} to ${fmt(B.ci_hi)}).`);
+  add("p", "note", "These ratings are fitted from games inside this pool of bots. They are relative to each other, not Lichess ratings.");
+
+  list.innerHTML = "";
+  const ol = document.createElement("ol");
+  ol.className = "games";
+  const head = document.createElement("li");
+  head.innerHTML = `<div class="grow ghead" aria-hidden="true"><span>#</span><span>White</span><span>Bot A</span><span>Moves</span></div>`;
+  ol.appendChild(head);
+  state.pair.forEach((g, idx) => {
+    const s = scoreFor(g, ia);
+    const [word, cls] = s === 1 ? ["win", "r-win"] : s === 0 ? ["loss", "r-loss"] : ["draw", "r-draw"];
+    const li = document.createElement("li");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "grow";
+    btn.id = `game-${idx + 1}`;
+    btn.innerHTML = `<span>${idx + 1}</span><span></span><span class="${cls}">${word}</span><span>${g.moves.length}</span>`;
+    btn.children[1].textContent = `${g.w === ia ? "A" : "B"}: ${botShort(data.bots[g.w])}`;
+    btn.setAttribute("aria-label", `Game ${idx + 1}, ${botShort(data.bots[g.w])} has white, ${word} for Bot A, ${g.moves.length} moves`);
+    btn.addEventListener("click", () => openGame(idx));
+    li.appendChild(btn);
+    ol.appendChild(li);
+  });
+  list.appendChild(ol);
+  openGame(0, false);
+}
+
+function clearBoard() {
+  state.game = null;
+  state.ply = 0;
+  $("top-player").innerHTML = "";
+  $("bottom-player").innerHTML = "";
+  $("counter").textContent = "Pick a game from the list.";
+  $("final").textContent = "";
+  drawBoard(startBoard(), null);
+}
+
+function playerLine(el, bot, color) {
+  el.innerHTML = `<span class="swatch ${color === "white" ? "w" : "b"}" aria-hidden="true"></span><span></span>`;
+  el.lastChild.textContent = `${color === "white" ? "White" : "Black"}: ${botLabel(bot)}`;
+}
+
+function openGame(idx, autoplay = true) {
+  const data = cache[state.model];
+  stop();
+  state.game = idx;
+  state.ply = 0;
+  const g = state.pair[idx];
+  document.querySelectorAll(".grow[aria-current]").forEach((el) => el.removeAttribute("aria-current"));
+  const row = $(`game-${idx + 1}`);
+  if (row) row.setAttribute("aria-current", "true");
+  playerLine($("top-player"), data.bots[g.b], "black");
+  playerLine($("bottom-player"), data.bots[g.w], "white");
+  renderPly();
+  if (autoplay) play();
+}
+
+function drawBoard(b, last) {
+  const board = $("board");
+  const hi = new Set();
+  if (last) { hi.add(last.slice(0, 2)); hi.add(last.slice(2, 4)); }
+  const frag = document.createDocumentFragment();
+  for (let r = 7; r >= 0; r--) {
+    for (let f = 0; f < 8; f++) {
+      const name = String.fromCharCode(97 + f) + (r + 1);
+      const sq = document.createElement("div");
+      sq.className = `sq ${(r + f) % 2 ? "l" : "d"}${hi.has(name) ? " hi" : ""}`;
+      const p = b[r][f];
+      if (p) {
+        const span = document.createElement("span");
+        span.className = `pc ${p === p.toUpperCase() ? "w" : "b"}`;
+        span.textContent = GLYPHS[p.toLowerCase()] + "\uFE0E";
+        sq.appendChild(span);
+      }
+      if (r === 0) { const c = document.createElement("span"); c.className = "coord f"; c.textContent = name[0]; sq.appendChild(c); }
+      if (f === 0) { const c = document.createElement("span"); c.className = "coord r"; c.textContent = r + 1; sq.appendChild(c); }
+      frag.appendChild(sq);
+    }
+  }
+  board.replaceChildren(frag);
+}
+
+function renderPly() {
+  const data = cache[state.model];
+  const g = state.pair[state.game];
+  const total = g.moves.length;
+  drawBoard(replay(g.moves, state.ply), state.ply ? g.moves[state.ply - 1] : null);
+  const opening = state.ply > 0 && state.ply <= data.opening_plies ? ", from a human opening" : "";
+  $("counter").textContent = `move ${state.ply} of ${total}${opening}`;
+  if (state.ply === total) {
+    const white = botShort(data.bots[g.w]), black = botShort(data.bots[g.b]);
+    $("final").textContent = g.result === 1 ? `1-0. White (${white}) wins.` : g.result === 0 ? `0-1. Black (${black}) wins.` : "Draw.";
+  } else {
+    $("final").textContent = "";
+  }
+  $("board").setAttribute("aria-label", `Chess board after move ${state.ply} of ${total}`);
+}
+
+function step(delta) {
+  if (state.game === null) return;
+  const total = state.pair[state.game].moves.length;
+  state.ply = Math.max(0, Math.min(total, state.ply + delta));
+  renderPly();
+  if (state.ply === total) stop();
+}
+
+function play() {
+  if (state.game === null) return;
+  if (state.ply === state.pair[state.game].moves.length) { state.ply = 0; renderPly(); }
+  stop();
+  state.timer = setInterval(() => step(1), 1000 / Number($("speed").value));
+  $("btn-play").textContent = "Pause";
+  $("btn-play").setAttribute("aria-label", "Pause");
+}
+
+function stop() {
+  if (state.timer) clearInterval(state.timer);
+  state.timer = null;
+  $("btn-play").textContent = "Play";
+  $("btn-play").setAttribute("aria-label", "Play");
+}
+
+async function switchModel(model) {
+  const prevA = $("bot-a").value, prevB = $("bot-b").value;
+  let data;
+  try {
+    data = await loadModel(model);
+  } catch (err) {
+    $("status").className = "status bad";
+    $("status").textContent = `Could not load the games for this model (${err.message}). Run scripts/make_demo.py first.`;
+    return;
+  }
+  state.model = model;
+  fillSelectors(data);
+  fillPresets(data);
+  showStatus(data);
+  const has = (name) => data.bots.some((b) => b.name === name);
+  if (has(prevA) && has(prevB)) {
+    setPair(prevA, prevB);
+  } else {
+    const a = data.bots[findBot(data, "greedy", 1100)] || data.bots[0];
+    const b = data.bots[findBot(data, "greedy", 2300)] || data.bots[data.bots.length - 1];
+    setPair(a.name, b.name);
+  }
+}
+
+$("model").addEventListener("change", (e) => switchModel(e.target.value));
+$("bot-a").addEventListener("change", renderPair);
+$("bot-b").addEventListener("change", renderPair);
+$("btn-first").addEventListener("click", () => { stop(); step(-Infinity); });
+$("btn-back").addEventListener("click", () => { stop(); step(-1); });
+$("btn-fwd").addEventListener("click", () => { stop(); step(1); });
+$("btn-last").addEventListener("click", () => { stop(); step(Infinity); });
+$("btn-play").addEventListener("click", () => (state.timer ? stop() : play()));
+$("speed").addEventListener("change", () => { if (state.timer) play(); });
+
+clearBoard();
+switchModel("medium");
+</script>

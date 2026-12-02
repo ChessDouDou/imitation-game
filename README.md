@@ -62,6 +62,15 @@ python scripts/play.py --grpo_config configs/grpo_medium.yaml --method sampling 
 ```
 Moves in SAN (`e4`, `Nf3`) or UCI (`e2e4`); `resign` stops. Schedules exist for k = 1100, 1300, ..., 2500.
 
+## Poster demo
+```bash
+python scripts/play_web.py --model allie-small        # play a bot in the browser at http://127.0.0.1:8000
+python scripts/make_demo.py --out_dir /tmp/demo       # replay page for the recorded round-robin games
+python -m http.server --directory /tmp/demo 8001      # then open http://127.0.0.1:8001
+```
+`play_web.py` needs the weights in `DATA_DIR` and loads them once; method and target rating change
+per game. `make_demo.py` needs only `results/`, so the replay page works without a model.
+
 ## Workflow
 - One branch per task (`name/short-topic`), small PRs, one teammate reviews before merge.
 - Every experiment run logs config, seed, git commit, hardware, and wall time.
