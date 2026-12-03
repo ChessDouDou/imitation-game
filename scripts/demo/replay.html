@@ -1,224 +1,373 @@
 <title>Bot Match Replay</title>
 <style>
 :root {
-  --bg: #f3f6f7;
-  --surface: #ffffff;
-  --ink: #14212b;
-  --muted: #556673;
-  --line: #d5dde2;
-  --accent: #0b6b6b;
-  --accent-ink: #ffffff;
-  --warn-bg: #fdecea;
-  --warn-ink: #8a1c12;
-  --win: #0b6b6b;
-  --loss: #a33a2b;
-  --sq-light: #dfe6e1;
-  --sq-dark: #7e9d9b;
-  --sq-hi-light: #f1d98a;
-  --sq-hi-dark: #c9ad52;
-  --piece-white: #fbfbf8;
-  --piece-white-edge: #10181e;
-  --piece-black: #10181e;
-  --row-hover: #e8eff1;
-  --row-active: #d6ebe9;
+  --paper: #f3f4ef;
+  --surface: #fbfbf8;
+  --ink: #1b231f;
+  --muted: #5c675f;
+  --line: #d7dbd2;
+  --accent: #2c5a43;
+  --accent-ink: #f6f7f2;
+  --win: #2c5a43;
+  --loss: #a2402f;
+  --draw: #7a6a2a;
+  --warn-bg: #f6e4de;
+  --warn-ink: #8a2f20;
+  --hover: rgba(27, 35, 31, 0.05);
+  --selected: rgba(44, 90, 67, 0.10);
+  --plate-shadow: rgba(27, 35, 31, 0.08);
+  --frame-shadow-1: rgba(20, 30, 24, 0.20);
+  --frame-shadow-2: rgba(20, 30, 24, 0.14);
+  --frame-shadow-3: rgba(20, 30, 24, 0.10);
+  --sq-light: #eae3cd;
+  --sq-dark: #58805c;
+  --sq-hi-light: #d9c56a;
+  --sq-hi-dark: #a3a444;
+  --frame: #22382c;
+  --frame-edge: rgba(255, 255, 255, 0.06);
+  --ring: #e5b93c;
+  --piece-white: #fdfcf7;
+  --piece-black: #1d1d1b;
+  --piece-white-shadow: rgba(0, 0, 0, 0.35);
+  --piece-black-edge: rgba(253, 252, 247, 0.55);
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --pieces: "Noto Sans Symbols 2", "Apple Symbols", "Segoe UI Symbol", "DejaVu Sans", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0f171d;
-    --surface: #17222a;
-    --ink: #e6edf1;
-    --muted: #9aabb7;
-    --line: #2b3a45;
-    --accent: #5cc7c0;
-    --accent-ink: #0f171d;
-    --warn-bg: #3a1c19;
-    --warn-ink: #ffb4a8;
-    --win: #5cc7c0;
-    --loss: #f08f7f;
-    --sq-light: #c8d3ce;
-    --sq-dark: #6f8f8d;
-    --sq-hi-light: #e3c873;
-    --sq-hi-dark: #b39744;
-    --piece-white: #fbfbf8;
-    --piece-white-edge: #10181e;
-    --piece-black: #10181e;
-    --row-hover: #1e2c36;
-    --row-active: #1d3a3c;
+    --paper: #111613;
+    --surface: #19201c;
+    --ink: #e7ece6;
+    --muted: #9aa79d;
+    --line: #2a342e;
+    --accent: #7fbf9a;
+    --accent-ink: #0f1512;
+    --win: #7fbf9a;
+    --loss: #e08a78;
+    --draw: #cdb96a;
+    --warn-bg: #3a221c;
+    --warn-ink: #f0a18f;
+    --hover: rgba(231, 236, 230, 0.05);
+    --selected: rgba(127, 191, 154, 0.12);
+    --plate-shadow: rgba(0, 0, 0, 0.3);
+    --frame-shadow-1: rgba(0, 0, 0, 0.5);
+    --frame-shadow-2: rgba(0, 0, 0, 0.4);
+    --frame-shadow-3: rgba(0, 0, 0, 0.3);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0f171d;
-  --surface: #17222a;
-  --ink: #e6edf1;
-  --muted: #9aabb7;
-  --line: #2b3a45;
-  --accent: #5cc7c0;
-  --accent-ink: #0f171d;
-  --warn-bg: #3a1c19;
-  --warn-ink: #ffb4a8;
-  --win: #5cc7c0;
-  --loss: #f08f7f;
-  --sq-light: #c8d3ce;
-  --sq-dark: #6f8f8d;
-  --sq-hi-light: #e3c873;
-  --sq-hi-dark: #b39744;
-  --piece-white: #fbfbf8;
-  --piece-white-edge: #10181e;
-  --piece-black: #10181e;
-  --row-hover: #1e2c36;
-  --row-active: #1d3a3c;
+  --paper: #111613;
+  --surface: #19201c;
+  --ink: #e7ece6;
+  --muted: #9aa79d;
+  --line: #2a342e;
+  --accent: #7fbf9a;
+  --accent-ink: #0f1512;
+  --win: #7fbf9a;
+  --loss: #e08a78;
+  --draw: #cdb96a;
+  --warn-bg: #3a221c;
+  --warn-ink: #f0a18f;
+  --hover: rgba(231, 236, 230, 0.05);
+  --selected: rgba(127, 191, 154, 0.12);
+  --plate-shadow: rgba(0, 0, 0, 0.3);
+  --frame-shadow-1: rgba(0, 0, 0, 0.5);
+  --frame-shadow-2: rgba(0, 0, 0, 0.4);
+  --frame-shadow-3: rgba(0, 0, 0, 0.3);
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--paper);
   color: var(--ink);
-  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  padding-block: 24px 40px;
+  font: 15px/1.5 var(--sans);
+  font-variant-numeric: tabular-nums;
+  padding-block: 32px 48px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   overflow-x: hidden;
 }
-.page { max-width: 1120px; margin: 0 auto; }
-h1 { font-size: 1.6rem; margin: 0 0 4px; letter-spacing: -0.01em; }
-h2 { font-size: 1rem; margin: 0 0 8px; }
-.lede { color: var(--muted); margin: 0 0 20px; }
-.layout { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+.page { max-width: 1180px; margin: 0 auto; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.layout {
+  display: grid;
+  gap: 28px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "head" "pick" "score" "board" "list";
+}
+.head { grid-area: head; }
+.pick { grid-area: pick; }
+#summary { grid-area: score; }
+.board-col { grid-area: board; min-width: 0; }
+.sheet { grid-area: list; min-width: 0; }
 @media (min-width: 900px) {
-  .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
-  .board-col { position: sticky; top: 16px; }
+  .layout {
+    column-gap: 56px;
+    row-gap: 28px;
+    grid-template-columns: minmax(0, min(46%, 560px)) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas: "board head" "board pick" "board score" "board list";
+  }
+  .board-col { position: sticky; top: 20px; align-self: start; }
+  .board-block { width: min(100%, max(360px, calc(100vh - 230px))); }
 }
-.card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 16px;
-  min-width: 0;
+
+h1 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(1.9rem, 5vw, 2.4rem);
+  line-height: 1.1;
+  margin: 0 0 8px;
 }
-.side { display: grid; gap: 16px; min-width: 0; }
+h2 { font-family: var(--serif); font-weight: 600; font-size: 1.25rem; margin: 0 0 10px; }
+.lede { color: var(--muted); margin: 0; max-width: 46ch; }
+
+.pick { border-top: 1px solid var(--line); padding-top: 20px; }
 .controls { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 560px) { .controls { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 520px) {
+  .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .controls label:first-child { grid-column: 1 / -1; width: calc(50% - 6px); }
+}
 label { display: grid; gap: 4px; font-size: 0.85rem; color: var(--muted); min-width: 0; }
-select, button {
-  font: inherit;
-  color: var(--ink);
-  background: var(--surface);
+select, button { font: inherit; color: var(--ink); min-width: 0; max-width: 100%; }
+select {
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: var(--surface);
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: right 15px center, right 10px center;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
   border: 1px solid var(--line);
   border-radius: 6px;
-  padding: 6px 10px;
-  min-width: 0;
-  max-width: 100%;
+  padding: 8px 28px 8px 10px;
+  min-height: 40px;
+  cursor: pointer;
 }
-select { width: 100%; }
-button { cursor: pointer; }
-button:hover { background: var(--row-hover); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.presets button { font-size: 0.85rem; }
-.headline { font-size: 1.05rem; font-weight: 600; margin: 0 0 6px; }
-.sub { margin: 0 0 6px; }
-.note { color: var(--muted); font-size: 0.85rem; margin: 0; }
-.wdl { display: flex; gap: 16px; flex-wrap: wrap; margin: 8px 0; font-variant-numeric: tabular-nums; }
-.wdl b { font-size: 1.1rem; }
-.games { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+select:hover { border-color: var(--muted); }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+
+.presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.presets button {
+  font-size: 0.85rem;
+  padding: 6px 12px;
+  min-height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+}
+.presets button:hover { background: var(--hover); border-color: var(--muted); }
+.presets button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+#summary { border-top: 1px solid var(--line); padding-top: 22px; container-type: inline-size; }
+.tally {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas: "a num b";
+  gap: 16px;
+  align-items: end;
+}
+.tside.a { grid-area: a; }
+.tside.b { grid-area: b; }
+.tnum { grid-area: num; }
+@container (max-width: 540px) {
+  .tally { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "num num" "a b"; row-gap: 10px; }
+  .tnum { justify-content: center; }
+}
+.tside { display: grid; gap: 1px; min-width: 0; }
+.tside.b { text-align: right; }
+.tlabel { font-size: 0.8rem; color: var(--muted); }
+.tname { font-weight: 600; overflow-wrap: anywhere; line-height: 1.25; }
+.tk { font-size: 0.85rem; color: var(--muted); }
+.tnum { display: flex; align-items: baseline; gap: 12px; font-family: var(--serif); white-space: nowrap; }
+.big { font-size: clamp(2.4rem, 8vw, 3.4rem); line-height: 1; font-weight: 600; }
+.to { font-style: italic; color: var(--muted); font-size: 1.05rem; }
+.headline { font-family: var(--serif); font-size: 1.25rem; font-weight: 600; margin: 0 0 6px; }
+.sub { margin: 16px 0 0; }
+.wdl { display: flex; gap: 18px; flex-wrap: wrap; align-items: baseline; margin: 14px 0 0; padding: 10px 0; border-block: 1px solid var(--line); }
+.wdl b { font-family: var(--serif); font-size: 1.3rem; font-weight: 600; margin-right: 3px; }
+.wdl .w b { color: var(--win); }
+.wdl .d b { color: var(--draw); }
+.wdl .l b { color: var(--loss); }
+.note { color: var(--muted); font-size: 0.85rem; margin: 10px 0 0; }
+.wdl .note { margin: 0; }
+
+.sheet { border-top: 1px solid var(--line); padding-top: 22px; }
+.games { list-style: none; margin: 0; padding: 0; }
+.games li + li .grow { border-top: 1px solid var(--line); }
 .grow {
   display: grid;
-  grid-template-columns: 2.5em minmax(0, 1fr) 4.5em 4.5em;
-  gap: 8px;
+  grid-template-columns: 3.2em minmax(0, 1fr) 4em 4em;
+  gap: 10px;
   align-items: center;
   width: 100%;
+  min-height: 40px;
   text-align: left;
-  border: 0;
-  border-radius: 6px;
-  padding: 6px 8px;
+  padding: 7px 10px;
+  border-radius: 0;
   background: transparent;
   font-variant-numeric: tabular-nums;
+  box-shadow: inset 3px 0 0 transparent;
 }
-.grow span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ghead { color: var(--muted); font-size: 0.8rem; padding-bottom: 2px; border-bottom: 1px solid var(--line); border-radius: 0; }
-.grow[aria-current="true"] { background: var(--row-active); }
-.r-win { color: var(--win); font-weight: 600; }
-.r-loss { color: var(--loss); font-weight: 600; }
-.r-draw { color: var(--muted); font-weight: 600; }
-.player { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-weight: 600; min-width: 0; }
-.player span:last-child { overflow-wrap: anywhere; }
-.swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--piece-white-edge); flex: none; }
-.swatch.w { background: var(--piece-white); }
-.swatch.b { background: var(--piece-black); border-color: var(--muted); }
+.grow:hover { background: var(--hover); }
+.grow[aria-current="true"] { background: var(--selected); box-shadow: inset 3px 0 0 var(--accent); }
+.grow[aria-current="true"] .gn { color: var(--accent); font-weight: 600; }
+.ghead { color: var(--muted); font-size: 0.8rem; min-height: 0; padding-block: 0 6px; cursor: default; }
+.ghead:hover { background: transparent; }
+.games li:first-child + li .grow { border-top-color: var(--muted); }
+.gn { color: var(--muted); }
+.gw { overflow-wrap: anywhere; line-height: 1.3; }
+.tag { display: inline-block; min-width: 1.5em; color: var(--muted); font-size: 0.85em; }
+.res, .gm { text-align: right; }
+.res { font-family: var(--serif); font-size: 1.15rem; font-weight: 600; line-height: 1; }
+.r-win { color: var(--win); }
+.r-loss { color: var(--loss); }
+.r-draw { color: var(--draw); }
+.empty { color: var(--muted); margin: 0; }
+
+.plate {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 7px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 1px 2px var(--plate-shadow);
+  min-width: 0;
+}
+.plate:empty { visibility: hidden; }
+.plate.top { margin-bottom: 12px; }
+.plate.bottom { margin-top: 12px; }
+.plate.on-move { border-left-color: var(--accent); }
+.chip { width: 16px; height: 16px; border-radius: 50%; flex: none; border: 1.5px solid var(--piece-black); }
+.chip.w { background: var(--piece-white); }
+.chip.b { background: var(--piece-black); border-color: var(--muted); }
+.pl-text { min-width: 0; flex: 1; line-height: 1.3; overflow-wrap: anywhere; }
+.pl-name { font-weight: 600; }
+.pl-k { color: var(--muted); }
+.pl-tag { flex: none; font-size: 0.8rem; color: var(--muted); }
+
+.frame {
+  padding: 10px;
+  background: var(--frame);
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--frame-edge), 0 1px 2px var(--frame-shadow-1), 0 6px 14px var(--frame-shadow-2), 0 18px 40px var(--frame-shadow-3);
+}
 .board {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
   width: 100%;
   aspect-ratio: 1;
-  border: 1px solid var(--line);
   border-radius: 4px;
   overflow: hidden;
   container-type: inline-size;
 }
-.sq { position: relative; display: flex; align-items: center; justify-content: center; line-height: 1; }
+.sq { position: relative; display: grid; place-items: center; aspect-ratio: 1; min-width: 0; min-height: 0; }
 .sq.l { background: var(--sq-light); }
 .sq.d { background: var(--sq-dark); }
 .sq.l.hi { background: var(--sq-hi-light); }
 .sq.d.hi { background: var(--sq-hi-dark); }
-.pc { font-size: 10.5cqi; font-family: "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", "Noto Sans Symbols2", serif; font-variant-emoji: text; user-select: none; }
-.pc.w { color: var(--piece-white); -webkit-text-stroke: 1.2px var(--piece-white-edge); paint-order: stroke fill; text-shadow: 0 0 1px var(--piece-white-edge); }
-.pc.b { color: var(--piece-black); }
-.coord { position: absolute; font-size: 2.2cqi; font-weight: 600; opacity: 0.75; color: var(--piece-black); }
-.coord.f { right: 3%; bottom: 2%; }
-.coord.r { left: 4%; top: 3%; }
-.transport { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
-.transport button { min-width: 2.6em; }
-.transport label { display: flex; align-items: center; gap: 6px; margin-left: auto; }
-.transport select { width: auto; }
-.counter { margin: 8px 0 0; font-variant-numeric: tabular-nums; color: var(--muted); }
-.final { margin: 4px 0 0; font-weight: 600; min-height: 1.45em; }
-.status { color: var(--muted); font-size: 0.85rem; margin: 16px 0 0; }
-.status.bad { color: var(--warn-ink); background: var(--warn-bg); padding: 8px 12px; border-radius: 6px; font-weight: 600; }
-.empty { color: var(--muted); margin: 0; }
+.pc {
+  font-family: var(--pieces);
+  font-size: 10.25cqi;
+  line-height: 1;
+  font-variant-emoji: text;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pc.w {
+  color: var(--piece-white);
+  -webkit-text-stroke: max(1.4px, 0.42cqi) var(--piece-black);
+  paint-order: stroke fill;
+  filter: drop-shadow(0 0.25cqi 0.3cqi var(--piece-white-shadow));
+}
+.pc.b {
+  color: var(--piece-black);
+  text-shadow: 0 0 0.25cqi var(--piece-black-edge), 0 0.1cqi 0 var(--piece-black-edge);
+}
+.pc.settle { animation: settle 140ms ease-out; }
+@keyframes settle { from { transform: scale(0.92); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .pc.settle { animation: none; }
+}
+.coord { position: absolute; font-size: clamp(9px, 2.3cqi, 11px); font-weight: 600; line-height: 1; pointer-events: none; }
+.sq.l .coord { color: var(--sq-dark); }
+.sq.d .coord { color: var(--sq-light); }
+.coord.f { right: 4%; bottom: 4%; }
+.coord.r { left: 5%; top: 5%; }
+
+.transport { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-top: 18px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); overflow: hidden; }
+.seg button { min-height: 40px; min-width: 44px; padding: 0 12px; display: grid; place-items: center; color: var(--ink); }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button:hover { background: var(--hover); }
+.seg button:focus-visible { outline-offset: -3px; }
+.seg #btn-play { min-width: 5.5em; font-weight: 600; background: var(--accent); color: var(--accent-ink); }
+.seg #btn-play:hover { filter: brightness(1.08); }
+.g { display: block; width: 11px; height: 12px; background: currentColor; }
+.g-first { clip-path: polygon(0 0, 18% 0, 18% 50%, 28% 50%, 100% 0, 100% 100%, 28% 50%, 18% 50%, 18% 100%, 0 100%); }
+.g-back { width: 8px; clip-path: polygon(100% 0, 0 50%, 100% 100%); }
+.g-fwd { width: 8px; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.g-last { clip-path: polygon(100% 0, 82% 0, 82% 50%, 72% 50%, 0 0, 0 100%, 72% 50%, 82% 50%, 82% 100%, 100% 100%); }
+.speed { display: flex; align-items: center; gap: 8px; }
+.speed select { width: auto; }
+.counter { margin: 12px 0 0; color: var(--muted); }
+.final { margin: 2px 0 0; font-family: var(--serif); font-weight: 600; font-size: 1.05rem; min-height: 1.5em; }
+
+.status { color: var(--muted); font-size: 0.85rem; margin: 40px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.status.bad { color: var(--warn-ink); background: var(--warn-bg); padding: 10px 12px; border-radius: 6px; border-top: 0; font-weight: 600; }
 </style>
 
 <div class="page">
-  <h1>Bot Match Replay</h1>
-  <p class="lede">Every game our bots played against each other. Each bot is asked to play at a target rating.</p>
-
   <div class="layout">
-    <div class="side">
-      <section class="card" aria-label="Choose bots">
-        <div class="controls">
-          <label for="model">Model
-            <select id="model">
-              <option value="medium" selected>Allie-medium</option>
-              <option value="small">Allie-small</option>
-            </select>
-          </label>
-          <label for="bot-a">Bot A <select id="bot-a"></select></label>
-          <label for="bot-b">Bot B <select id="bot-b"></select></label>
-        </div>
-        <div class="presets" id="presets"></div>
-      </section>
+    <header class="head">
+      <h1>Bot Match Replay</h1>
+      <p class="lede">Every game our bots played against each other. Each bot is asked to play at a target rating.</p>
+    </header>
 
-      <section class="card" aria-live="polite" id="summary"></section>
+    <section class="pick" aria-label="Choose bots">
+      <div class="controls">
+        <label for="model">Model
+          <select id="model">
+            <option value="medium" selected>Allie-medium</option>
+            <option value="small">Allie-small</option>
+          </select>
+        </label>
+        <label for="bot-a">Bot A <select id="bot-a"></select></label>
+        <label for="bot-b">Bot B <select id="bot-b"></select></label>
+      </div>
+      <div class="presets" id="presets" aria-label="Preset matchups"></div>
+    </section>
 
-      <section class="card">
-        <h2>Games between these bots</h2>
-        <div id="game-list"></div>
-      </section>
-    </div>
+    <section aria-live="polite" id="summary"></section>
 
     <div class="board-col">
-      <section class="card" aria-label="Board">
-        <div class="player" id="top-player"></div>
-        <div class="board" id="board" role="img" aria-label="Chess board"></div>
-        <div class="player" id="bottom-player"></div>
+      <section class="board-block" aria-label="Board">
+        <div class="plate top" id="top-player"></div>
+        <div class="frame">
+          <div class="board" id="board" role="img" aria-label="Chess board"></div>
+        </div>
+        <div class="plate bottom" id="bottom-player"></div>
         <div class="transport">
-          <button type="button" id="btn-first" aria-label="First move">|&lt;</button>
-          <button type="button" id="btn-back" aria-label="Back one move">&lt;</button>
-          <button type="button" id="btn-play" aria-label="Play">Play</button>
-          <button type="button" id="btn-fwd" aria-label="Forward one move">&gt;</button>
-          <button type="button" id="btn-last" aria-label="Last move">&gt;|</button>
-          <label for="speed">Speed
+          <div class="seg" role="group" aria-label="Move controls">
+            <button type="button" id="btn-first" aria-label="First move"><span class="g g-first" aria-hidden="true"></span></button>
+            <button type="button" id="btn-back" aria-label="Back one move"><span class="g g-back" aria-hidden="true"></span></button>
+            <button type="button" id="btn-play" aria-label="Play">Play</button>
+            <button type="button" id="btn-fwd" aria-label="Forward one move"><span class="g g-fwd" aria-hidden="true"></span></button>
+            <button type="button" id="btn-last" aria-label="Last move"><span class="g g-last" aria-hidden="true"></span></button>
+          </div>
+          <label class="speed" for="speed">Speed
             <select id="speed">
               <option value="1">1 move/s</option>
               <option value="2" selected>2 moves/s</option>
@@ -231,6 +380,11 @@ button:hover { background: var(--row-hover); }
         <p class="final" id="final"></p>
       </section>
     </div>
+
+    <section class="sheet">
+      <h2>Scoresheet</h2>
+      <div id="game-list"></div>
+    </section>
   </div>
 
   <p class="status" id="status">Loading games.</p>
@@ -240,8 +394,10 @@ button:hover { background: var(--row-hover); }
 const METHOD_NAMES = { greedy: "Greedy", temperature: "Sampling (T = 1)", schedule: "Per-rating schedule", grpo: "GRPO" };
 const METHOD_ORDER = ["greedy", "temperature", "schedule", "grpo"];
 const GLYPHS = { k: "\u265A", q: "\u265B", r: "\u265C", b: "\u265D", n: "\u265E", p: "\u265F" };
+const HALF = "\u00BD";
 const $ = (id) => document.getElementById(id);
 const fmt = (x, d = 0) => x.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const half = (x) => { const w = Math.floor(x); return x - w >= 0.5 ? (w ? `${w}${HALF}` : HALF) : `${w}`; };
 
 function startBoard() {
   const back = "rnbqkbnr";
@@ -354,6 +510,9 @@ function fillPresets(data) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.textContent = text;
+    btn.dataset.a = data.bots[ia].name;
+    btn.dataset.b = data.bots[ib].name;
+    btn.setAttribute("aria-pressed", "false");
     btn.addEventListener("click", () => setPair(data.bots[ia].name, data.bots[ib].name));
     box.appendChild(btn);
   }
@@ -367,6 +526,19 @@ function setPair(nameA, nameB) {
 
 function scoreFor(game, ia) { return game.w === ia ? game.result : 1 - game.result; }
 
+function make(tag, cls, text) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+
+function tallySide(label, bot, cls) {
+  const side = make("div", `tside ${cls}`);
+  side.append(make("span", "tlabel", label), make("span", "tname", METHOD_NAMES[bot.method]), make("span", "tk", `asked for ${bot.k}`));
+  return side;
+}
+
 function renderPair() {
   const data = cache[state.model];
   const ia = data.bots.findIndex((b) => b.name === $("bot-a").value);
@@ -377,6 +549,7 @@ function renderPair() {
   const summary = $("summary");
   const list = $("game-list");
   stop();
+  for (const p of $("presets").children) p.setAttribute("aria-pressed", String(p.dataset.a === A.name && p.dataset.b === B.name));
   state.pair = ia === ib ? [] : data.games.filter((g) => (g.w === ia && g.b === ib) || (g.w === ib && g.b === ia));
 
   if (ia === ib) {
@@ -398,30 +571,35 @@ function renderPair() {
   const gapText = gap === 0 ? "the same target" : `a gap of ${fmt(Math.abs(gap))}`;
 
   summary.innerHTML = "";
-  const add = (tag, cls, text) => { const el = document.createElement(tag); el.className = cls; el.textContent = text; summary.appendChild(el); return el; };
-  add("p", "headline", `${botPhrase(A)} scored ${fmt(points, points % 1 ? 1 : 0)} / ${n} against ${botPhrase(B)}.`);
-  add("p", "sub", `If both played at their target ratings (${gapText}), ${who} would score about ${fmt(expected, 1)} of ${n}.`);
-  const wdl = add("div", "wdl", "");
-  wdl.innerHTML = `<span><b>${wins}</b> ${wins === 1 ? "win" : "wins"}</span><span><b>${draws}</b> ${draws === 1 ? "draw" : "draws"}</span><span><b>${losses}</b> ${losses === 1 ? "loss" : "losses"}</span><span class="note" style="align-self:center">for Bot A</span>`;
-  add("p", "sub", `Fitted ratings: ${botShort(A)} is rated ${fmt(A.rating)} (95% interval ${fmt(A.ci_lo)} to ${fmt(A.ci_hi)}). ${botShort(B)} is rated ${fmt(B.rating)} (${fmt(B.ci_lo)} to ${fmt(B.ci_hi)}).`);
-  add("p", "note", "These ratings are fitted from games inside this pool of bots. They are relative to each other, not Lichess ratings.");
+  summary.appendChild(make("p", "sr-only", `${botPhrase(A)} scored ${half(points)} of ${n} against ${botPhrase(B)}.`));
+  const tally = make("div", "tally");
+  tally.setAttribute("aria-hidden", "true");
+  const nums = make("div", "tnum");
+  nums.append(make("span", "big", half(points)), make("span", "to", "to"), make("span", "big", half(n - points)));
+  tally.append(tallySide("Bot A", A, "a"), nums, tallySide("Bot B", B, "b"));
+  summary.appendChild(tally);
+  summary.appendChild(make("p", "sub", `If both played at their target ratings (${gapText}), ${who} would score about ${fmt(expected, 1)} of ${n}.`));
+  const wdl = make("div", "wdl");
+  wdl.innerHTML = `<span class="w"><b>${wins}</b> ${wins === 1 ? "win" : "wins"}</span><span class="d"><b>${draws}</b> ${draws === 1 ? "draw" : "draws"}</span><span class="l"><b>${losses}</b> ${losses === 1 ? "loss" : "losses"}</span><span class="note">for Bot A</span>`;
+  summary.appendChild(wdl);
+  summary.appendChild(make("p", "sub", `Fitted ratings: ${botShort(A)} is rated ${fmt(A.rating)} (95% interval ${fmt(A.ci_lo)} to ${fmt(A.ci_hi)}). ${botShort(B)} is rated ${fmt(B.rating)} (${fmt(B.ci_lo)} to ${fmt(B.ci_hi)}).`));
+  summary.appendChild(make("p", "note", "These ratings are fitted from games inside this pool of bots. They are relative to each other, not Lichess ratings."));
 
   list.innerHTML = "";
-  const ol = document.createElement("ol");
-  ol.className = "games";
+  const ol = make("ol", "games");
   const head = document.createElement("li");
-  head.innerHTML = `<div class="grow ghead" aria-hidden="true"><span>#</span><span>White</span><span>Bot A</span><span>Moves</span></div>`;
+  head.innerHTML = `<div class="grow ghead" aria-hidden="true"><span>Game</span><span>White</span><span class="res-h" style="text-align:right">Result</span><span style="text-align:right">Moves</span></div>`;
   ol.appendChild(head);
   state.pair.forEach((g, idx) => {
     const s = scoreFor(g, ia);
-    const [word, cls] = s === 1 ? ["win", "r-win"] : s === 0 ? ["loss", "r-loss"] : ["draw", "r-draw"];
+    const [word, cls, sym] = s === 1 ? ["win", "r-win", "1"] : s === 0 ? ["loss", "r-loss", "0"] : ["draw", "r-draw", HALF];
     const li = document.createElement("li");
-    const btn = document.createElement("button");
+    const btn = make("button", "grow");
     btn.type = "button";
-    btn.className = "grow";
     btn.id = `game-${idx + 1}`;
-    btn.innerHTML = `<span>${idx + 1}</span><span></span><span class="${cls}">${word}</span><span>${g.moves.length}</span>`;
-    btn.children[1].textContent = `${g.w === ia ? "A" : "B"}: ${botShort(data.bots[g.w])}`;
+    btn.innerHTML = `<span class="gn">${idx + 1}</span><span class="gw"><span class="tag"></span><span></span></span><span class="res ${cls}" aria-label="${word}">${sym}</span><span class="gm">${g.moves.length}</span>`;
+    btn.querySelector(".tag").textContent = g.w === ia ? "A" : "B";
+    btn.querySelector(".gw").lastChild.textContent = botShort(data.bots[g.w]);
     btn.setAttribute("aria-label", `Game ${idx + 1}, ${botShort(data.bots[g.w])} has white, ${word} for Bot A, ${g.moves.length} moves`);
     btn.addEventListener("click", () => openGame(idx));
     li.appendChild(btn);
@@ -436,14 +614,19 @@ function clearBoard() {
   state.ply = 0;
   $("top-player").innerHTML = "";
   $("bottom-player").innerHTML = "";
+  $("top-player").classList.remove("on-move");
+  $("bottom-player").classList.remove("on-move");
   $("counter").textContent = "Pick a game from the list.";
   $("final").textContent = "";
   drawBoard(startBoard(), null);
 }
 
-function playerLine(el, bot, color) {
-  el.innerHTML = `<span class="swatch ${color === "white" ? "w" : "b"}" aria-hidden="true"></span><span></span>`;
-  el.lastChild.textContent = `${color === "white" ? "White" : "Black"}: ${botLabel(bot)}`;
+function playerLine(el, bot, color, tag) {
+  el.innerHTML = `<span class="chip ${color === "white" ? "w" : "b"}" aria-hidden="true"></span><span class="pl-text"><span class="sr-only"></span><span class="pl-name"></span> <span class="pl-k"></span></span><span class="pl-tag"></span>`;
+  el.querySelector(".sr-only").textContent = color === "white" ? "White: " : "Black: ";
+  el.querySelector(".pl-name").textContent = METHOD_NAMES[bot.method];
+  el.querySelector(".pl-k").textContent = `asked for ${bot.k}`;
+  el.querySelector(".pl-tag").textContent = tag;
 }
 
 function openGame(idx, autoplay = true) {
@@ -455,8 +638,8 @@ function openGame(idx, autoplay = true) {
   document.querySelectorAll(".grow[aria-current]").forEach((el) => el.removeAttribute("aria-current"));
   const row = $(`game-${idx + 1}`);
   if (row) row.setAttribute("aria-current", "true");
-  playerLine($("top-player"), data.bots[g.b], "black");
-  playerLine($("bottom-player"), data.bots[g.w], "white");
+  playerLine($("top-player"), data.bots[g.b], "black", g.b === state.a ? "Bot A" : "Bot B");
+  playerLine($("bottom-player"), data.bots[g.w], "white", g.w === state.a ? "Bot A" : "Bot B");
   renderPly();
   if (autoplay) play();
 }
@@ -465,6 +648,7 @@ function drawBoard(b, last) {
   const board = $("board");
   const hi = new Set();
   if (last) { hi.add(last.slice(0, 2)); hi.add(last.slice(2, 4)); }
+  const moved = last ? last.slice(2, 4) : null;
   const frag = document.createDocumentFragment();
   for (let r = 7; r >= 0; r--) {
     for (let f = 0; f < 8; f++) {
@@ -474,7 +658,7 @@ function drawBoard(b, last) {
       const p = b[r][f];
       if (p) {
         const span = document.createElement("span");
-        span.className = `pc ${p === p.toUpperCase() ? "w" : "b"}`;
+        span.className = `pc ${p === p.toUpperCase() ? "w" : "b"}${name === moved ? " settle" : ""}`;
         span.textContent = GLYPHS[p.toLowerCase()] + "\uFE0E";
         sq.appendChild(span);
       }
@@ -492,10 +676,13 @@ function renderPly() {
   const total = g.moves.length;
   drawBoard(replay(g.moves, state.ply), state.ply ? g.moves[state.ply - 1] : null);
   const opening = state.ply > 0 && state.ply <= data.opening_plies ? ", from a human opening" : "";
-  $("counter").textContent = `move ${state.ply} of ${total}${opening}`;
-  if (state.ply === total) {
+  $("counter").textContent = `Move ${state.ply} of ${total}${opening}`;
+  const over = state.ply === total;
+  $("bottom-player").classList.toggle("on-move", !over && state.ply % 2 === 0);
+  $("top-player").classList.toggle("on-move", !over && state.ply % 2 === 1);
+  if (over) {
     const white = botShort(data.bots[g.w]), black = botShort(data.bots[g.b]);
-    $("final").textContent = g.result === 1 ? `1-0. White (${white}) wins.` : g.result === 0 ? `0-1. Black (${black}) wins.` : "Draw.";
+    $("final").textContent = g.result === 1 ? `1-0. White (${white}) wins.` : g.result === 0 ? `0-1. Black (${black}) wins.` : `${HALF}-${HALF}. Draw.`;
   } else {
     $("final").textContent = "";
   }

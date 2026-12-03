@@ -6,287 +6,508 @@
 <title>Play the Bot</title>
 <style>
 :root {
-  --bg: #f3f6f7;
-  --surface: #ffffff;
-  --ink: #14212b;
-  --muted: #556673;
-  --line: #d5dde2;
-  --accent: #0b6b6b;
-  --accent-ink: #ffffff;
-  --sq-light: #e8eef0;
-  --sq-dark: #8fa9b3;
-  --sq-label-light: #5f7884;
-  --sq-label-dark: #eef3f5;
-  --piece-white: #fbfcfc;
-  --piece-white-edge: #14212b;
-  --piece-black: #14212b;
-  --mark-last: rgba(214, 170, 40, 0.45);
-  --mark-select: rgba(11, 107, 107, 0.55);
-  --mark-target: rgba(11, 107, 107, 0.6);
-  --bar-bg: #e3eaed;
-  --bar: #8fb8b8;
-  --bar-chosen: #0b6b6b;
-  --error: #a3271f;
-  --focus: #d08a00;
+  color-scheme: light dark;
+  --paper: #f3f4ef;
+  --surface: #fbfbf8;
+  --ink: #1b231f;
+  --muted: #5c675f;
+  --hairline: #d7dbd2;
+  --accent: #2c5a43;
+  --accent-ink: #f6f7f2;
+  --error: #a2402f;
+  --focus: #2c5a43;
+  --bar-track: #e4e7df;
+  --bar-muted: #a8b1a7;
+  --seg-hover: #eef0e9;
+  --chip-white: #fdfcf7;
+  --chip-white-edge: #8b938a;
+  --chip-black: #1d1d1b;
+  --chip-black-edge: #1d1d1b;
+  --plate-shadow: 0 1px 2px rgba(27, 35, 31, 0.06);
+  --frame-shadow: 0 1px 2px rgba(17, 26, 21, 0.18), 0 6px 16px rgba(17, 26, 21, 0.14), 0 22px 44px -18px rgba(17, 26, 21, 0.35);
+
+  --sq-light: #eae3cd;
+  --sq-dark: #58805c;
+  --frame: #22382c;
+  --frame-edge: rgba(255, 255, 255, 0.07);
+  --last-light: #d9c56a;
+  --last-dark: #a3a444;
+  --select: #e5b93c;
+  --hint: rgba(27, 35, 31, 0.28);
+  --piece-white: #fdfcf7;
+  --piece-white-edge: #1d1d1b;
+  --piece-black: #1d1d1b;
+  --piece-black-edge: rgba(253, 252, 247, 0.5);
+  --piece-shadow: rgba(17, 26, 21, 0.35);
+  --board-focus: #fdfcf7;
+  --board-focus-edge: #1d1d1b;
+
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --chess: "Noto Sans Symbols 2", "Apple Symbols", "Segoe UI Symbol", "DejaVu Sans", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0f171d;
-    --surface: #17222a;
-    --ink: #e6edf1;
-    --muted: #9aabb7;
-    --line: #2b3a45;
-    --accent: #5cc7c0;
-    --accent-ink: #0f171d;
-    --sq-light: #9fb3bc;
-    --sq-dark: #5b7684;
-    --sq-label-light: #33505c;
-    --sq-label-dark: #dfe8ec;
-    --piece-white: #fbfcfc;
-    --piece-white-edge: #0f171d;
-    --piece-black: #0f171d;
-    --mark-last: rgba(230, 190, 70, 0.5);
-    --mark-select: rgba(92, 199, 192, 0.6);
-    --mark-target: rgba(15, 23, 29, 0.55);
-    --bar-bg: #22313b;
-    --bar: #3f7f7c;
-    --bar-chosen: #5cc7c0;
-    --error: #ff8a80;
-    --focus: #ffc24a;
+    --paper: #111613;
+    --surface: #19201c;
+    --ink: #e7ece6;
+    --muted: #9aa79d;
+    --hairline: #2a342e;
+    --accent: #7fbf9a;
+    --accent-ink: #0f1512;
+    --error: #e08a78;
+    --focus: #7fbf9a;
+    --bar-track: #222a25;
+    --bar-muted: #4d5a51;
+    --seg-hover: #202823;
+    --chip-white-edge: #fdfcf7;
+    --chip-black-edge: #6b766e;
+    --plate-shadow: 0 0 0 transparent;
+    --frame-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 20px rgba(0, 0, 0, 0.45), 0 24px 48px -16px rgba(0, 0, 0, 0.6);
   }
 }
 * { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--paper);
   color: var(--ink);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  line-height: 1.45;
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
 }
-main {
-  max-width: 1080px;
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.page {
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 24px 16px;
+  padding: 28px 16px 48px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  gap: 24px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "intro" "play" "side";
+  row-gap: 24px;
 }
-h1 { font-size: 1.4rem; margin: 0 0 4px; }
-.sub { color: var(--muted); margin: 0 0 16px; }
-.board-wrap { width: 100%; max-width: 640px; }
+.intro { grid-area: intro; }
+.play { grid-area: play; width: 100%; max-width: 600px; justify-self: center; }
+.side { grid-area: side; width: 100%; max-width: 600px; justify-self: center; }
+@media (min-width: 900px) {
+  .page {
+    padding: 48px 32px 64px;
+    grid-template-columns: minmax(0, 600px) minmax(300px, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "play intro" "play side";
+    column-gap: 56px;
+    row-gap: 28px;
+    align-items: start;
+  }
+  .play, .side { max-width: none; }
+}
+
+h1, h2 { font-family: var(--serif); font-weight: 600; margin: 0; letter-spacing: 0; }
+h1 { font-size: 2rem; line-height: 1.15; }
+h2 { font-size: 1.2rem; line-height: 1.3; margin-bottom: 12px; }
+.intro p { margin: 8px 0 0; color: var(--muted); max-width: 34em; }
+.muted { color: var(--muted); }
+
+.plate {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 8px 14px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  box-shadow: inset 3px 0 0 transparent, var(--plate-shadow);
+  transition: box-shadow 200ms ease;
+}
+.plate.to-move { box-shadow: inset 3px 0 0 var(--accent), var(--plate-shadow); }
+.plate-bot { margin-bottom: 12px; }
+.plate-you { margin-top: 12px; }
+.plate-name { font-weight: 600; }
+.plate-meta { margin-left: auto; color: var(--muted); font-size: 0.875rem; text-align: right; }
+.chip {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--chip-white);
+  border: 1px solid var(--chip-white-edge);
+}
+.chip.black { background: var(--chip-black); border-color: var(--chip-black-edge); }
+
+.frame {
+  padding: 10px;
+  background: var(--frame);
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--frame-edge), var(--frame-shadow);
+}
 .board {
+  container-type: inline-size;
+  --sq: calc(100cqi / 8);
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
   aspect-ratio: 1;
-  border: 1px solid var(--line);
+  width: 100%;
   border-radius: 4px;
   overflow: hidden;
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 .sq {
   position: relative;
-  border: 0;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
   margin: 0;
   padding: 0;
-  font: inherit;
-  aspect-ratio: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
+  border: 0;
+  border-radius: 0;
   background: var(--sq-light);
-  color: var(--sq-label-light);
+  color: var(--sq-dark);
+  cursor: default;
 }
-.sq.dark { background: var(--sq-dark); color: var(--sq-label-dark); }
-.sq.last::before, .sq.selected::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--mark-last);
+.sq.dark { background: var(--sq-dark); color: var(--sq-light); }
+.sq.last { background: var(--last-light); }
+.sq.dark.last { background: var(--last-dark); }
+.sq.selected { box-shadow: inset 0 0 0 3px var(--select); }
+.sq.movable, .sq.target { cursor: pointer; }
+.sq:disabled { cursor: default; }
+.sq:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--board-focus-edge), inset 0 0 0 4px var(--board-focus);
+  z-index: 3;
 }
-.sq.selected::before { background: var(--mark-select); }
+.sq.selected:focus-visible { box-shadow: inset 0 0 0 3px var(--select), inset 0 0 0 5px var(--board-focus-edge); }
 .sq.target::after {
   content: "";
   position: absolute;
-  width: 30%;
-  height: 30%;
+  width: 28%;
+  height: 28%;
   border-radius: 50%;
-  background: var(--mark-target);
+  background: var(--hint);
+  pointer-events: none;
+  z-index: 2;
 }
 .sq.target.occupied::after {
-  width: 88%;
-  height: 88%;
-  background: none;
-  border: 4px solid var(--mark-target);
+  inset: 0;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: radial-gradient(circle, transparent 66%, var(--hint) 67%);
 }
-.sq:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; z-index: 2; }
-.sq:disabled { cursor: default; }
 .piece {
   position: relative;
   z-index: 1;
-  font-size: clamp(22px, 8.5vmin, 62px);
+  display: block;
+  font-family: var(--chess);
+  font-size: calc(var(--sq) * 0.82);
+  font-weight: 400;
   line-height: 1;
+  pointer-events: none;
+  transition: transform 120ms ease-out;
 }
 .piece.w {
   color: var(--piece-white);
-  -webkit-text-stroke: 1.5px var(--piece-white-edge);
-  text-shadow: 0 0 1px var(--piece-white-edge);
+  -webkit-text-stroke: calc(var(--sq) * 0.06) var(--piece-white-edge);
+  paint-order: stroke fill;
+  filter: drop-shadow(0 calc(var(--sq) * 0.025) calc(var(--sq) * 0.03) var(--piece-shadow));
 }
-.piece.b { color: var(--piece-black); }
+.piece.b {
+  color: var(--piece-black);
+  text-shadow: 0 0 1px var(--piece-black-edge), 0 0 1px var(--piece-black-edge);
+  filter: drop-shadow(0 calc(var(--sq) * 0.025) calc(var(--sq) * 0.03) var(--piece-shadow));
+}
+@media (hover: hover) {
+  .sq.movable:not(:disabled):hover .piece { transform: translateY(calc(var(--sq) * -0.04)) scale(1.04); }
+}
+.piece.settle { animation: settle 140ms ease-out; }
+@keyframes settle { from { transform: scale(0.92); } to { transform: scale(1); } }
 .lbl {
   position: absolute;
-  font-size: 11px;
+  z-index: 1;
+  font-family: var(--sans);
+  font-size: clamp(9px, calc(var(--sq) * 0.2), 11px);
   font-weight: 600;
   line-height: 1;
-  z-index: 1;
+  pointer-events: none;
 }
-.lbl.rank { top: 3px; left: 3px; }
+.lbl.rank { top: 3px; left: 4px; }
 .lbl.file { bottom: 3px; right: 4px; }
-.status { min-height: 1.5em; margin: 10px 0 0; color: var(--muted); }
-.panel {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 16px;
+
+.promo {
+  --sq: 52px;
   display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.panel h2 { font-size: 0.95rem; margin: 0 0 6px; }
-.field { display: flex; flex-direction: column; gap: 4px; }
-.field label { font-size: 0.85rem; color: var(--muted); }
-.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-select, button.primary {
-  font: inherit;
-  color: var(--ink);
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding: 10px 14px;
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--hairline);
   border-radius: 6px;
-  padding: 7px 9px;
 }
-button.primary {
+.promo .muted { margin-right: 6px; }
+.promo button {
+  width: var(--sq);
+  height: var(--sq);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: var(--sq-light);
+  box-shadow: inset 0 0 0 1px rgba(27, 35, 31, 0.15);
+  cursor: pointer;
+}
+.promo button:nth-of-type(even) { background: var(--sq-dark); }
+.promo button:hover { box-shadow: inset 0 0 0 3px var(--select); }
+
+.status-area { margin-top: 16px; min-height: 3.5em; }
+.status { margin: 0; color: var(--muted); display: flex; align-items: center; gap: 10px; }
+.status:empty { display: none; }
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.result { margin: 0 0 14px; }
+.verdict { display: block; font-family: var(--serif); font-size: 1.75rem; font-weight: 600; line-height: 1.2; }
+.reason { display: block; margin-top: 4px; color: var(--muted); }
+.error { margin: 8px 0 0; color: var(--error); }
+
+.side > section { padding: 22px 0; border-top: 1px solid var(--hairline); }
+.side > section:first-child { border-top: 0; padding-top: 0; }
+@media (max-width: 899px) {
+  .side > section:first-child { border-top: 1px solid var(--hairline); padding-top: 22px; }
+}
+.settings { container-type: inline-size; }
+fieldset { border: 0; margin: 0 0 16px; padding: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: 6px; font-size: 0.875rem; color: var(--muted); }
+.seg { display: grid; gap: 4px; }
+.seg-method { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.seg-k { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.seg-color { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 260px; }
+@container (max-width: 380px) {
+  .seg-k { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.seg-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 6px 4px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+.seg-btn:hover { background: var(--seg-hover); }
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.seg-btn:disabled, .primary:disabled { opacity: 0.55; cursor: default; }
+.seg-btn:disabled:hover { background: var(--surface); }
+.seg-btn[aria-pressed="true"]:disabled:hover { background: var(--accent); }
+.method-note { margin: 6px 0 0; font-size: 0.875rem; color: var(--muted); }
+.primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
   background: var(--accent);
   color: var(--accent-ink);
-  border-color: var(--accent);
   font-weight: 600;
   cursor: pointer;
 }
-button:disabled, select:disabled { opacity: 0.6; cursor: default; }
-select:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.muted { color: var(--muted); }
-.bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.bar-row { display: grid; grid-template-columns: 58px 1fr 48px; gap: 8px; align-items: center; font-size: 0.9rem; }
-.bar-row .san { font-weight: 600; }
-.bar-track { height: 12px; background: var(--bar-bg); border-radius: 3px; overflow: hidden; }
-.bar-fill { height: 100%; background: var(--bar); }
-.bar-row.chosen .bar-fill { background: var(--bar-chosen); }
-.bar-row .pct { text-align: right; font-variant-numeric: tabular-nums; }
-.bar-row.chosen .san::after { content: " (played)"; font-weight: 400; color: var(--muted); font-size: 0.8rem; }
-.result { font-weight: 700; font-size: 1.05rem; }
-.error { color: var(--error); }
-.promo {
-  display: flex;
-  gap: 8px;
+.primary:hover:not(:disabled) { filter: brightness(1.08); }
+#new { width: 100%; margin-top: 4px; }
+
+.bot-line { margin: 0; }
+.bot-move { margin: 6px 0 0; color: var(--muted); }
+.serif-move { font-family: var(--serif); font-size: 1.1rem; color: var(--ink); }
+.how-note { margin: 0 0 12px; font-size: 0.875rem; color: var(--muted); }
+.bars { list-style: none; margin: 0; padding: 0; }
+.bars li {
+  display: grid;
+  grid-template-columns: 4em minmax(0, 1fr) 3.6em 3.6em;
+  gap: 10px;
   align-items: center;
-  flex-wrap: wrap;
-  margin-top: 10px;
-  padding: 10px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  padding: 4px 0;
 }
-.promo button {
-  font-size: 34px;
-  line-height: 1;
-  width: 52px;
-  height: 52px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--sq-light);
-  cursor: pointer;
-}
-.promo .muted { flex-basis: 100%; font-size: 0.85rem; }
-[hidden] { display: none !important; }
-@media (max-width: 820px) {
-  main { grid-template-columns: 1fr; padding: 16px; }
-  .board-wrap { margin: 0 auto; }
+.bars .san { font-family: var(--serif); font-size: 1.05rem; }
+.bars .track { height: 8px; border-radius: 4px; background: var(--bar-track); overflow: hidden; }
+.bars .fill { display: block; height: 100%; min-width: 2px; border-radius: 4px; background: var(--bar-muted); }
+.bars .chosen .fill { background: var(--accent); }
+.bars .pct { text-align: right; }
+.bars .tag { font-size: 0.8125rem; font-weight: 600; color: var(--accent); }
+.bars .chosen .san { font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .sq.movable:not(:disabled):hover .piece { transform: none; }
 }
 </style>
 </head>
 <body>
-<main>
-  <section>
+<main class="page">
+  <header class="intro">
     <h1>Play the bot</h1>
-    <p class="sub">Pick a target rating and play. The bot is a human-like chess model asked to play at that rating, with no search.</p>
-    <div class="board-wrap">
+    <p>Pick a target rating and play a game. The bot is a human-like chess model asked to play at that rating, with no search.</p>
+  </header>
+
+  <section class="play" aria-label="Game">
+    <div class="plate plate-bot" id="plate-bot">
+      <span class="chip black" id="chip-bot" aria-hidden="true"></span>
+      <span class="plate-name" id="bot-name">Bot</span>
+      <span class="plate-meta" id="bot-method"></span>
+    </div>
+    <div class="frame">
       <div class="board" id="board" role="grid" aria-label="Chess board"></div>
-      <div class="promo" id="promo" hidden>
-        <span class="muted">Promote to:</span>
-      </div>
+    </div>
+    <div class="promo" id="promo" hidden>
+      <span class="muted">Promote to</span>
+    </div>
+    <div class="plate plate-you" id="plate-you">
+      <span class="chip" id="chip-you" aria-hidden="true"></span>
+      <span class="plate-name">You</span>
+    </div>
+    <div class="status-area">
+      <p class="result" id="result" hidden></p>
       <p class="status" id="status" aria-live="polite"></p>
+      <button class="primary" id="again" type="button" hidden>Start new game</button>
+      <p class="error" id="error" role="alert" hidden></p>
     </div>
   </section>
 
-  <aside class="panel">
-    <div>
-      <h2>New game</h2>
-      <div class="field">
-        <label for="method">Decoding method</label>
-        <select id="method">
+  <aside class="side">
+    <section class="settings" aria-labelledby="h-new">
+      <h2 id="h-new">New game</h2>
+      <div hidden>
+        <select id="method" tabindex="-1">
           <option value="greedy">Greedy</option>
-          <option value="sampling">Sampling (T = 1)</option>
-          <option value="schedule">Per-rating schedule</option>
+          <option value="sampling">Sampling</option>
+          <option value="schedule">Schedule</option>
+        </select>
+        <select id="k" tabindex="-1"></select>
+        <select id="color" tabindex="-1">
+          <option value="white">White</option>
+          <option value="black">Black</option>
         </select>
       </div>
-      <div class="row" style="margin-top:10px">
-        <div class="field">
-          <label for="k">Target rating</label>
-          <select id="k"></select>
-        </div>
-        <div class="field">
-          <label for="color">You play</label>
-          <select id="color">
-            <option value="white">White</option>
-            <option value="black">Black</option>
-          </select>
-        </div>
-      </div>
-      <button class="primary" id="new" style="margin-top:12px;width:100%">New game</button>
-    </div>
+      <fieldset>
+        <legend>Method</legend>
+        <div class="seg seg-method" id="seg-method"></div>
+        <p class="method-note" id="method-note"></p>
+      </fieldset>
+      <fieldset>
+        <legend>Target rating</legend>
+        <div class="seg seg-k" id="seg-k"></div>
+      </fieldset>
+      <fieldset>
+        <legend>You play</legend>
+        <div class="seg seg-color" id="seg-color"></div>
+      </fieldset>
+      <button class="primary" id="new" type="button">Start new game</button>
+    </section>
 
-    <div>
-      <h2>The bot</h2>
-      <p id="bot" style="margin:0"></p>
-      <p id="botmove" class="muted" style="margin:4px 0 0"></p>
-    </div>
+    <section aria-labelledby="h-bot">
+      <h2 id="h-bot">The bot</h2>
+      <p class="bot-line" id="bot"></p>
+      <p class="bot-move" id="botmove"></p>
+    </section>
 
-    <div>
-      <h2>How the bot chose</h2>
-      <p class="muted" id="how-note" style="margin:0 0 8px;font-size:0.85rem"></p>
+    <section aria-labelledby="h-how">
+      <h2 id="h-how">How the bot chose its last move</h2>
+      <p class="how-note" id="how-note"></p>
       <ul class="bars" id="bars"></ul>
-    </div>
-
-    <p class="result" id="result" hidden></p>
-    <p class="error" id="error" role="alert" hidden></p>
+    </section>
   </aside>
 </main>
 
 <script>
-const GLYPH = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
+const GLYPH = { k: "♚︎", q: "♛︎", r: "♜︎", b: "♝︎", n: "♞︎", p: "♟︎" };
+const PIECE_NAME = { k: "king", q: "queen", r: "rook", b: "bishop", n: "knight", p: "pawn" };
 const PROMO = ["q", "r", "b", "n"];
 const FILES = "abcdefgh";
+const METHOD_NAME = { greedy: "Greedy", sampling: "Sampling", schedule: "Per-rating schedule" };
+const METHOD_NOTE = {
+  greedy: "Always plays the model's most likely move.",
+  sampling: "Draws a move from the model's probabilities at temperature 1.",
+  schedule: "Temperature and rating input tuned for each target rating.",
+};
+const TERMINATION = {
+  "checkmate": "by checkmate",
+  "stalemate": "by stalemate",
+  "insufficient material": "by insufficient material",
+  "seventyfive moves": "by the 75-move rule",
+  "fifty moves": "by the 50-move rule",
+  "fivefold repetition": "by fivefold repetition",
+  "threefold repetition": "by threefold repetition",
+};
 const $ = (id) => document.getElementById(id);
 
 let state = null;
 let selected = null;
 let busy = false;
+let settleSq = null;
 
 for (let k = 1100; k <= 2500; k += 200) {
   const o = document.createElement("option");
   o.value = k;
   o.textContent = k;
   $("k").appendChild(o);
+}
+
+const SEGMENTS = [["seg-method", "method"], ["seg-k", "k"], ["seg-color", "color"]];
+
+function buildSegments() {
+  for (const [groupId, selectId] of SEGMENTS) {
+    const group = $(groupId);
+    group.setAttribute("role", "group");
+    for (const opt of $(selectId).options) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "seg-btn";
+      b.dataset.value = opt.value;
+      if (selectId === "color") {
+        const chip = document.createElement("span");
+        chip.className = "chip" + (opt.value === "black" ? " black" : "");
+        chip.setAttribute("aria-hidden", "true");
+        b.appendChild(chip);
+      }
+      b.appendChild(document.createTextNode(opt.value === "schedule" ? "Schedule" : opt.textContent));
+      b.addEventListener("click", () => { $(selectId).value = opt.value; syncSegments(); });
+      group.appendChild(b);
+    }
+  }
+  syncSegments();
+}
+
+function syncSegments() {
+  for (const [groupId, selectId] of SEGMENTS) {
+    const value = $(selectId).value;
+    for (const b of $(groupId).children) b.setAttribute("aria-pressed", String(b.dataset.value === value));
+  }
+  $("method-note").textContent = METHOD_NOTE[$("method").value];
 }
 
 function parseFen(fen) {
@@ -306,6 +527,14 @@ function movesFrom(sq) {
   return state.legal_moves.filter((m) => m.slice(0, 2) === sq);
 }
 
+function pieceSpan(p, white) {
+  const span = document.createElement("span");
+  span.className = "piece " + (white ? "w" : "b");
+  span.textContent = GLYPH[p];
+  span.setAttribute("aria-hidden", "true");
+  return span;
+}
+
 function renderBoard() {
   const board = $("board");
   board.innerHTML = "";
@@ -319,6 +548,7 @@ function renderBoard() {
       const rank = white ? 8 - r : r + 1;
       const sq = file + rank;
       const btn = document.createElement("button");
+      btn.type = "button";
       btn.className = "sq" + ((FILES.indexOf(file) + rank) % 2 === 1 ? " dark" : "");
       btn.dataset.sq = sq;
       btn.disabled = busy;
@@ -326,16 +556,15 @@ function renderBoard() {
       if (last.includes(sq)) btn.classList.add("last");
       if (sq === selected) btn.classList.add("selected");
       if (targets.includes(sq)) btn.classList.add("target");
+      if (movesFrom(sq).length) btn.classList.add("movable");
       if (p) btn.classList.add("occupied");
       let label = sq;
       if (p) {
-        const span = document.createElement("span");
         const isWhite = p === p.toUpperCase();
-        span.className = "piece " + (isWhite ? "w" : "b");
-        span.textContent = GLYPH[p.toLowerCase()];
-        span.setAttribute("aria-hidden", "true");
+        const span = pieceSpan(p.toLowerCase(), isWhite);
+        if (sq === settleSq) span.classList.add("settle");
         btn.appendChild(span);
-        label += " " + (isWhite ? "white " : "black ") + { k: "king", q: "queen", r: "rook", b: "bishop", n: "knight", p: "pawn" }[p.toLowerCase()];
+        label += " " + (isWhite ? "white " : "black ") + PIECE_NAME[p.toLowerCase()];
       }
       btn.setAttribute("aria-label", label);
       if (c === 0) addLabel(btn, "rank", rank);
@@ -364,6 +593,7 @@ function onSquare(sq) {
   }
   selected = movesFrom(sq).length ? (sq === selected ? null : sq) : null;
   renderBoard();
+  document.querySelector(`[data-sq="${sq}"]`).focus({ preventScroll: true });
 }
 
 function showPromo(options) {
@@ -372,8 +602,9 @@ function showPromo(options) {
   const white = state.human_color === "white";
   PROMO.filter((p) => options.some((m) => m[4] === p)).forEach((p) => {
     const b = document.createElement("button");
-    b.innerHTML = `<span class="piece ${white ? "w" : "b"}">${GLYPH[p]}</span>`;
-    b.setAttribute("aria-label", "Promote to " + { q: "queen", r: "rook", b: "bishop", n: "knight" }[p]);
+    b.type = "button";
+    b.appendChild(pieceSpan(p, white));
+    b.setAttribute("aria-label", "Promote to " + PIECE_NAME[p]);
     b.addEventListener("click", () => { const m = options.find((o) => o[4] === p); selected = null; hidePromo(); sendMove(m); });
     box.appendChild(b);
   });
@@ -383,29 +614,51 @@ function showPromo(options) {
 
 function hidePromo() { $("promo").hidden = true; }
 
+function formatTemp(t) {
+  return String(Math.round(t * 100) / 100);
+}
+
 function describeBot(bot) {
-  const asked = `Asked for ${bot.k}.`;
-  const style = bot.temperature === 0 ? "Greedy (always plays its top move)" : `Temperature ${bot.temperature}`;
-  const shift = bot.shift ? `, rating input shifted ${bot.shift > 0 ? "+" : ""}${bot.shift}` : "";
-  return `${asked} ${style}${shift}.`;
+  const style = bot.temperature === 0 ? "Greedy" : `Temperature ${formatTemp(bot.temperature)}`;
+  const told = bot.shift ? `, told its rating is ${bot.k + bot.shift}` : bot.temperature === 0 ? ", always plays its top move" : "";
+  return `Asked to play at ${bot.k}. ${style}${told}.`;
+}
+
+function renderPlates() {
+  const human = state.human_color;
+  const botColor = human === "white" ? "black" : "white";
+  $("chip-you").className = "chip" + (human === "black" ? " black" : "");
+  $("chip-bot").className = "chip" + (botColor === "black" ? " black" : "");
+  $("bot-name").textContent = `Bot, asked for ${state.bot.k}`;
+  $("bot-method").textContent = METHOD_NAME[state.bot.method] || state.bot.method;
+  const live = !state.result;
+  $("plate-you").classList.toggle("to-move", live && state.turn === human);
+  $("plate-bot").classList.toggle("to-move", live && state.turn === botColor);
 }
 
 function renderPanel() {
   const bot = state.bot;
   $("bot").textContent = describeBot(bot);
-  $("botmove").textContent = state.bot_move_san ? `Last bot move: ${state.bot_move_san}` : "The bot has not moved yet.";
+  const botmove = $("botmove");
+  botmove.replaceChildren();
+  if (state.bot_move_san) {
+    const san = document.createElement("span");
+    san.className = "serif-move";
+    san.textContent = state.bot_move_san;
+    botmove.append("Its last move was ", san, ".");
+  } else {
+    botmove.textContent = "The bot has not moved yet.";
+  }
   $("how-note").textContent = state.top_moves.length
-    ? (bot.temperature === 0
-        ? "Model probabilities for its last move. Greedy plays the top one."
-        : `Probabilities it sampled from (temperature ${bot.temperature}).`)
+    ? (bot.temperature === 0 ? "Greedy always plays the top move." : "It drew one move at random with these chances.")
     : "Shown after the bot moves.";
   const bars = $("bars");
   bars.innerHTML = "";
   for (const m of state.top_moves) {
     const li = document.createElement("li");
-    li.className = "bar-row" + (m.chosen ? " chosen" : "");
+    if (m.chosen) li.className = "chosen";
     const pct = (100 * m.prob).toFixed(1);
-    li.innerHTML = `<span class="san"></span><span class="bar-track"><span class="bar-fill" style="width:${pct}%;display:block"></span></span><span class="pct">${pct}%</span>`;
+    li.innerHTML = `<span class="san"></span><span class="track"><span class="fill" style="width:${pct}%"></span></span><span class="pct">${pct}%</span><span class="tag">${m.chosen ? "played" : ""}</span>`;
     li.querySelector(".san").textContent = m.san;
     bars.appendChild(li);
   }
@@ -413,11 +666,20 @@ function renderPanel() {
   if (state.result) {
     const human = state.human_color === "white" ? "1-0" : "0-1";
     const verdict = state.result === "1/2-1/2" ? "Draw" : state.result === human ? "You win" : "The bot wins";
-    res.textContent = `${verdict}: ${state.result} (${state.termination}).`;
+    const how = TERMINATION[state.termination] || `(${state.termination})`;
+    res.replaceChildren();
+    const v = document.createElement("span");
+    v.className = "verdict";
+    v.textContent = `${verdict} ${how}`;
+    const r = document.createElement("span");
+    r.className = "reason";
+    r.textContent = `Final score ${state.result}.`;
+    res.append(v, r);
     res.hidden = false;
   } else {
     res.hidden = true;
   }
+  $("again").hidden = !state.result;
   showError(state.error);
 }
 
@@ -427,25 +689,36 @@ function showError(text) {
 }
 
 function renderStatus() {
-  let text = "";
-  if (busy) text = "Bot is thinking";
-  else if (state.result) text = "Game over. Start a new game to play again.";
-  else if (state.legal_moves.length) text = "Your move. Click a piece, then a square.";
-  $("status").textContent = text;
+  const status = $("status");
+  status.replaceChildren();
+  if (busy) {
+    const dot = document.createElement("span");
+    dot.className = "dot";
+    dot.setAttribute("aria-hidden", "true");
+    status.append(dot, "Bot is thinking");
+  } else if (!state) {
+    return;
+  } else if (state.result) {
+    status.textContent = "Game over.";
+  } else if (state.legal_moves.length) {
+    status.textContent = "Your move. Click a piece, then a square.";
+  }
 }
 
 function render() {
   if (!state) return;
   renderBoard();
+  renderPlates();
   renderPanel();
   renderStatus();
-  for (const id of ["method", "k", "color", "new"]) $(id).disabled = busy;
+  for (const id of ["method", "k", "color", "new", "again"]) $(id).disabled = busy;
+  document.querySelectorAll(".seg-btn").forEach((b) => { b.disabled = busy; });
 }
 
 function setBusy(b) {
   busy = b;
   if (state) render();
-  else $("status").textContent = b ? "Bot is thinking" : "";
+  else renderStatus();
 }
 
 async function call(method, path, body) {
@@ -457,13 +730,18 @@ async function call(method, path, body) {
       body: body ? JSON.stringify(body) : undefined,
     });
     const data = await res.json();
-    if (data.fen) state = data;
+    if (data.fen) {
+      state = data;
+      settleSq = method === "POST" && data.last_move ? data.last_move.slice(2, 4) : null;
+    }
     busy = false;
     render();
+    settleSq = null;
     if (!data.fen) showError(data.error || "Request failed.");
   } catch (e) {
     busy = false;
     if (state) render();
+    else renderStatus();
     showError("Could not reach the local server.");
   }
 }
@@ -472,17 +750,22 @@ function sendMove(uci) {
   return call("POST", "/api/move", { uci });
 }
 
-$("new").addEventListener("click", () => {
+function newGame() {
   selected = null;
   hidePromo();
   call("POST", "/api/new", { method: $("method").value, k: Number($("k").value), color: $("color").value });
-});
+}
+
+$("new").addEventListener("click", newGame);
+$("again").addEventListener("click", newGame);
+buildSegments();
 
 call("GET", "/api/state").then(() => {
   if (!state) return;
   $("method").value = state.bot.method;
   $("k").value = state.bot.k;
   $("color").value = state.human_color;
+  syncSegments();
 });
 </script>
 </body>
