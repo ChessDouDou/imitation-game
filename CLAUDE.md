@@ -149,8 +149,8 @@ No grace days on project work. Late: 1-5 days = 90/75/55/30/0%.
 | Figures and tables (incl. timing table and GRPO convergence) | | `scripts/make_figures.py` |
 | Poster figures (fewer, smaller panels; `results/figures/poster/`) | reuses `make_figures.py` | `scripts/make_poster_figures.py` |
 | Play against one bot in the terminal (demo) | uses `run_roundrobin.build_bots` | `scripts/play.py` |
-| Play against one bot in the browser (poster demo, local server) | reuses `play.py` | `scripts/play_web.py`, `scripts/demo/play.html` |
-| Replay page for the recorded round-robin games (poster demo, no model) | | `scripts/make_demo.py`, `scripts/demo/replay.html` |
+| Poster demo page, local server: play against one bot, replay the recorded round-robin games | reuses `play.py`, `make_demo.py` | `scripts/play_web.py`, `scripts/demo/index.html` |
+| Static copy of the demo page (replays only, no model) | | `scripts/make_demo.py` |
 | Run metadata (git commit, hardware) | `runinfo.py` | |
 | Download public weights and data into `DATA_DIR` | | `scripts/fetch_data.py` |
 | Run on NCSA Delta (setup, any job on one A40, GPU check, copy results back) | `scripts/delta/env.sh` | `scripts/delta/setup.sh`, `run.slurm`, `test_gpu.slurm`, `fetch_results.sh` (laptop) |

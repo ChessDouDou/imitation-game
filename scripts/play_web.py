@@ -15,10 +15,13 @@ import torch.nn.functional as F
 from imitation.decoding import DecodingConfig
 from imitation.decoding.generate import select_move_from_logits
 from imitation.eval.roundrobin import Bot
+from make_demo import MODELS, demo_json, load_games
 from play import bot_spec, describe, parse_move
 from run_roundrobin import build_bots
 
-PAGE = Path(__file__).resolve().parent / "demo/play.html"
+PAGE = Path(__file__).resolve().parent / "demo/index.html"
+RESULTS = PAGE.parents[2] / "results"
+HEAD = b'<!doctype html>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
 METHODS = ("greedy", "sampling", "schedule")
 RATINGS = tuple(range(1100, 2600, 200))
 
@@ -122,11 +125,21 @@ class Session:
 
 def make_server(session: Session, port: int) -> ThreadingHTTPServer:
     lock = threading.Lock()
+    games: dict[str, bytes] = {}
+
+    def games_json(model: str) -> bytes:
+        if model not in games:
+            games[model] = json.dumps(demo_json(*load_games(RESULTS, model)), separators=(",", ":")).encode()
+        return games[model]
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self) -> None:
             if self.path == "/":
-                self._send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
+                self._send(200, HEAD + PAGE.read_bytes(), "text/html; charset=utf-8")
+            elif self.path in [f"/games-{m}.json" for m in MODELS]:
+                with lock:
+                    body = games_json(self.path[len("/games-"):-len(".json")])
+                self._send(200, body, "application/json")
             elif self.path == "/api/state":
                 with lock:
                     self._json(200, session.state())

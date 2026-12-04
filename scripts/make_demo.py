@@ -9,7 +9,7 @@ import pandas as pd
 MODELS = ("small", "medium")
 OPENING_PLIES = 6
 BOT_FIELDS = ["bot", "k", "method", "temperature", "shift", "rating", "ci_lo", "ci_hi"]
-PAGE = Path(__file__).resolve().parent / "demo" / "replay.html"
+PAGE = Path(__file__).resolve().parent / "demo" / "index.html"
 
 
 def load_games(results: Path, model: str) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -50,7 +50,7 @@ def demo_json(games: pd.DataFrame, ratings: pd.DataFrame) -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build the bot match replay page from round-robin results.")
+    parser = argparse.ArgumentParser(description="Build the demo page (bot match replays) from round-robin results.")
     parser.add_argument("--results", default="results")
     parser.add_argument("--out_dir", required=True)
     args = parser.parse_args()

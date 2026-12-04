@@ -186,6 +186,9 @@ def test_http_api() -> None:
     try:
         with urllib.request.urlopen(base + "/") as res:
             assert res.status == 200 and b"<!doctype html>" in res.read()
+        with urllib.request.urlopen(base + "/games-small.json") as res:
+            data = json.loads(res.read())
+            assert data["bots"] and len(data["games"][0]) == 5
         status, state = post("/api/new", json.dumps({"method": "schedule", "k": 1300, "color": "white"}).encode())
         assert status == 200 and state["bot"]["k"] == 1300
         status, state = post("/api/move", json.dumps({"uci": "e2e4"}).encode())
