@@ -53,5 +53,5 @@ code, writing new code, experiment scripts, running experiments, compiling resul
 | 2026-12-04 | Leo | understanding code, writing | 3.0 | Went over the project again and rehearsed the poster presentation |
 | 2026-12-04 | Leo | writing | 3.0 | Poster session: presented and peer reviewed groups 6, 23, and 25 |
 | 2026-12-05 | Andrew | writing | 1.0 | Final report review against the handout, rubric, and result CSVs; fixes in Overleaf |
-| 2026-12-05 | Leo | writing | 3.0 | Final report: LaTeX fixes in Overleaf and review |
-| 2026-12-05 | Leo | experiment scripts | 1.0 | Renamed the poster RQ3 figure to `rq3_calibration_base` in `scripts/make_poster_figures.py` so the report's figure is the one the script writes; checked the regenerated figure and reran tests |
+| 2026-12-05 | Leo | writing | 2.0 | Final report: LaTeX fixes in Overleaf and review |
+| 2026-12-05 | Leo | experiment scripts | 0.5 | Renamed the poster RQ3 figure to `rq3_calibration_base` in `scripts/make_poster_figures.py` so the report's figure is the one the script writes; checked the regenerated figure and reran tests |
