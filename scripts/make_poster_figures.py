@@ -8,13 +8,11 @@ import make_figures as mf
 RESULTS = Path("results")
 OUT = RESULTS / "figures" / "poster"
 BASE_MODELS = ["allie-small", "allie-medium", "maia2-blitz"]
-NAMES = {"allie-small": "Allie-small", "allie-medium": "Allie-medium", "maia2-blitz": "Maia-2"}
 
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     mf.PANEL_IN, mf.PANEL_ASPECT, mf.PNG_DPI, mf.MARKER_AREA = 2.4, 1.45, 300, 110
-    mf.DISPLAY = NAMES | {f"grpo-{m}": f"{name} + GRPO" for m, name in NAMES.items()}
     for style in mf.STYLES.values():
         style["label"] = style["label"].replace("tau", "τ")
     rq1 = pd.read_csv(RESULTS / "rq1_calibration.csv")
