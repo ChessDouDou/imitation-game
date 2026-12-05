@@ -91,12 +91,12 @@ Before submitting: File > Download > PDF (keeps the 11 x 8.5 in template size; t
 after the deck), check every label at full size, then a timed run-through: 9 minutes.
 
 ## Code upload (with the final report)
-Code only, never data. Decided Nov 22: `results/` counts as data (it holds generated game
-records and result CSVs), so it is left out. At the final commit, regenerate the code overview
-(`python scripts/code_overview.py`, cite its line numbers), then build the upload with
-`git archive HEAD -o code.zip -- . ':!results'`. That is exactly the tracked code, so weights,
-`DATA_DIR`, checkpoints, and caches are never included. The Allie submodule is not in the archive;
-the report links it (large open source libraries may be added, but it is not our code).
+Changed by staff on Dec 4 (Ed #493): instead of a zip, upload to Phigrade a PDF with a GitHub
+**commit** link (`github.com/ChessDouDou/imitation-game/commit/<sha>`) to a **public** repository;
+the commit's timestamp shows it was on time. So the repository must be public by then. Weights,
+`DATA_DIR`, checkpoints, and caches were never committed; `results/` holds only small CSVs and
+figures. At the final commit, regenerate the code overview (`python scripts/code_overview.py`)
+and cite its line numbers and that commit in the report. The Allie submodule is linked, not ours.
 
 ## Schedule
 | Date | Work | Owner |
@@ -112,4 +112,4 @@ the report links it (large open source libraries may be added, but it is not our
 | Dec 4 | Poster session | all |
 | Dec 5-7 | Final report draft: experiments and research log first, then code overview (at the commit tagged `final`), timeline, conclusion, compute totals | section owners |
 | Dec 8-9 | Full read by all three against `rubric/Final.csv` and the 6-page limit; fixes | all |
-| Dec 10, by 6pm | Report PDF and `code.zip` on Phigrade | Andrew |
+| Dec 10, by 6pm | Report PDF and the commit-link PDF on Phigrade (repository public) | Andrew |
