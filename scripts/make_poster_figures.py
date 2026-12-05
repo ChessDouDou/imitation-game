@@ -23,7 +23,7 @@ def main() -> None:
     mf.rq2_figure(rq1, rq2, OUT / "rq2_calibration.pdf")
     mf.calibration_figure(
         rq3[rq3["config"].isin(["human", "grpo-allie-small", "grpo-allie-medium"])],
-        OUT / "rq3_calibration.pdf",
+        OUT / "rq3_calibration_base.pdf",
         baseline=rq1[rq1["strategy"] == "temperature"],
     )
     mf.tradeoff_figure(pd.read_csv(RESULTS / "figures" / "tradeoff.csv"), mf.human_row(rq1)["cal_error"], OUT / "tradeoff.pdf")
