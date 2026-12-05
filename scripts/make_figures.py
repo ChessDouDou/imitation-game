@@ -22,7 +22,8 @@ STYLES = {
     "grpo-exact+schedule": {"color": "#e87ba4", "marker": "P", "label": "GRPO (exact) + tau(k), g(k)"},
 }
 BASELINE = {"color": "#eb6834", "marker": "s", "label": "base model, sampling (T=1)", "linestyle": "--", "alpha": 0.55}
-DISPLAY: dict[str, str] = {}
+NAMES = {"allie-small": "Allie-small", "allie-medium": "Allie-medium", "maia2-blitz": "Maia-2"}
+DISPLAY = NAMES | {f"grpo-{m}": f"{n} + GRPO" for m, n in NAMES.items()} | {"grpo-allie-small-exact": "Allie-small + GRPO (exact)"}
 MARKER_AREA = 40
 PAPER_MOVE_MATCH = {"allie-medium": 55.7}
 PANEL_IN = 3.2
@@ -152,7 +153,7 @@ def schedule_figure(rq2: dict[str, pd.DataFrame], out: Path) -> None:
     for (model, sched), style in zip(rq2.items(), styles):
         sched = sched.sort_values("k")
         for ax, col in zip(axes, ("tau", "shift")):
-            plot_series(ax, sched["k"], sched[col], {**style, "label": model})
+            plot_series(ax, sched["k"], sched[col], {**style, "label": DISPLAY.get(model, model)})
     ks = sorted(next(iter(rq2.values()))["k"])
     label_panel(axes[0], "chosen temperature tau(k)", ks, "tau (0 = greedy)")
     label_panel(axes[1], "chosen Elo shift g(k)", ks, "shift (Elo)")
@@ -381,7 +382,7 @@ def convergence_figure(logs: dict[str, pd.DataFrame], out: Path) -> None:
             ax.plot(log["step"], log["human_kl"], color=color, linewidth=2, label=run)
             best = log.loc[log["human_kl"].idxmin()]
             ax.scatter([best["step"]], [best["human_kl"]], color=color, s=40, edgecolors=SURFACE, linewidths=1, zorder=3)
-        ax.set_title(model, color=INK, fontsize=10)
+        ax.set_title(DISPLAY.get(model, model), color=INK, fontsize=10)
         ax.set_xlabel("GRPO step", color=INK_2, fontsize=9)
         if ax is axes[0]:
             ax.set_ylabel(r"validation KL($q_k \| p_k$)", color=INK_2, fontsize=9)
