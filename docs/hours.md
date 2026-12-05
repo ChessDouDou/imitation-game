@@ -55,6 +55,7 @@ Earlier work (proposal, liaison meeting 1, reading papers) is not in git, so add
 | 2026-12-02 to 2026-12-04 | Jeffrey | writing | 2.0 | Final report draft: experiments, research log, code overview, conclusion, compute |
 | 2026-12-02 | Leo | writing | TODO | Liaison meeting 2, with preparation (beyond the Dec 2 prep rows above, or fold it into them) |
 | 2026-12-04 | Andrew | writing | 2.5 | Poster session: presented (session B) and peer reviewed three posters (session C) |
-| 2026-12-04 | Jeffrey | writing | TODO | Poster session: presented and peer reviewed |
+| 2026-12-03 to 2026-12-04 | Jeffrey | writing | 2.0 | Poster preparation: rehearsed slots 3, 6, 9 and likely questions |
+| 2026-12-04 | Jeffrey | writing | 3.0 | Poster session: presented and peer reviewed |
 | 2026-12-04 | Leo | writing | TODO | Poster session: presented and peer reviewed |
 | 2026-12-05 | Andrew | writing | 1.0 | Final report review against the handout, rubric, and result CSVs; fixes in Overleaf |
