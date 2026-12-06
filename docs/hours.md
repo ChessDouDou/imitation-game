@@ -5,23 +5,16 @@ code, writing new code, experiment scripts, running experiments, compiling resul
 
 | Date | Person | Activity | Hours | Notes |
 |---|---|---|---|---|
-| 2026-11-14 | Leo | writing new code | 1.0 | Set up Python 3.11 env, implement Allie decoding and global sweep script with tests |
-
-Sessions found in the git history (Nov 19) that still need hours. Each person fills in their own
-hours and deletes the TODO; hours are human time, including directing and reviewing agents.
-Earlier work (proposal, liaison meeting 1, reading papers) is not in git, so add rows for it too.
-
-| Date | Person | Activity | Hours | Notes |
-|---|---|---|---|---|
 | before 2026-11-13 | Jeffrey | writing | 2.0 | Project proposal |
 | before 2026-11-13 | Jeffrey | reading | 2.0 | Papers for the proposal and related work |
 | before 2026-11-13 | Jeffrey | writing | 1.0 | Liaison meeting 1, with preparation |
 | before 2026-11-13 | Andrew | writing | 2.0 | Project proposal |
 | before 2026-11-13 | Andrew | writing | 1.0 | Liaison meeting 1, with preparation |
-| before 2026-11-13 | Leo | writing | TODO | Project proposal |
-| before 2026-11-13 | Leo | writing | TODO | Liaison meeting 1, with preparation |
-| 2026-11-04 | Leo | reading | 0.5 | Read the project handout against our proposal: difficulty and the work split |
+| before 2026-11-13 | Leo | writing | 2.0 | Project proposal |
+| before 2026-11-13 | Leo | writing | 1.0 | Liaison meeting 1, with preparation |
+| before 2026-11-13 | Leo | reading | 0.5 | Read the project handout against our proposal: difficulty and the work split |
 | 2026-11-13 | Andrew | writing new code | 1.5 | Repo skeleton, CLAUDE.md/AGENTS.md, push block, plan (PR #1) |
+| 2026-11-14 | Leo | writing new code | 4.0 | Set up Python 3.11 env, implement Allie decoding and global sweep script with tests |
 | 2026-11-14 | Andrew | understanding code | 0.5 | Reviewed Leo's PR #2 against Allie's source; follow-up cleanup commit |
 | 2026-11-18 | Andrew | writing new code, running experiments | 6.0 | 6pm to midnight: setup fix, metric, Allie replication runs, positions, Stockfish cache code and timing, implied Elo, Maia-2, RQ2 search, round-robin, figures, pipeline (PRs #3 to #19) |
 | 2026-11-18 | Jeffrey | writing new code | 5.0 | GRPO reward and training loop with tests (PR #10) |
@@ -33,7 +26,6 @@ Earlier work (proposal, liaison meeting 1, reading papers) is not in git, so add
 | 2026-11-20 | Jeffrey | writing | 2.0 | Midway: read the draft, checked numbers against the result CSVs, final read-through |
 | 2026-11-20 | Andrew | writing | 1.0 | Midway: applied Jeffrey's and Leo's edits, final read-through, Phigrade submission |
 | 2026-11-20 | Leo | writing | 2.0 | Midway review against the handout and rubric: fixed the interval width (140 to 167-315 on test) and the plan paragraph |
-| 2026-11-20 | Leo | writing | TODO | Midway edits and Phigrade submission, if not covered by the Nov 20 review row |
 | 2026-11-21 | Andrew | experiment scripts, running experiments | 4.0 | Methods round-robin, GRPO seed configs, report tables, trade-off figure, final plan; queued 8 Delta jobs (PRs #40 to #45) |
 | 2026-11-21 | Andrew | compiling results | 3.0 | Week-3 results back from Delta, seeds and timing tables, convergence figure, research log, play script (PRs #46 to #51) |
 | 2026-11-21 | Jeffrey | running experiments | 1.0 | GRPO seed runs (jobs queued by Andrew) |
@@ -53,9 +45,13 @@ Earlier work (proposal, liaison meeting 1, reading papers) is not in git, so add
 | 2026-12-02 | Jeffrey | writing | 0.5 | Liaison meeting 2, with preparation |
 | 2026-12-02 to 2026-12-04 | Jeffrey | writing new code | 3.0 | Poster demo: replay page for the recorded round-robin games and a browser game against one bot (PR #60) |
 | 2026-12-02 to 2026-12-04 | Jeffrey | writing | 2.0 | Final report draft: experiments, research log, code overview, conclusion, compute |
-| 2026-12-02 | Leo | writing | TODO | Liaison meeting 2, with preparation (beyond the Dec 2 prep rows above, or fold it into them) |
+| 2026-12-02 | Leo | writing | 1.0 | Liaison meeting 2, with preparation |
 | 2026-12-04 | Andrew | writing | 2.5 | Poster session: presented (session B) and peer reviewed three posters (session C) |
 | 2026-12-03 to 2026-12-04 | Jeffrey | writing | 2.0 | Poster preparation: rehearsed slots 3, 6, 9 and likely questions |
 | 2026-12-04 | Jeffrey | writing | 3.0 | Poster session: presented and peer reviewed |
-| 2026-12-04 | Leo | writing | TODO | Poster session: presented and peer reviewed |
+| 2026-12-03 | Leo | understanding code | 2.0 | Reviewed the project for the poster presentation |
+| 2026-12-04 | Leo | understanding code, writing | 3.0 | Went over the project again and rehearsed the poster presentation |
+| 2026-12-04 | Leo | writing | 3.0 | Poster session: presented and peer reviewed groups 6, 23, and 25 |
 | 2026-12-05 | Andrew | writing | 1.0 | Final report review against the handout, rubric, and result CSVs; fixes in Overleaf |
+| 2026-12-05 | Leo | writing | 2.0 | Final report: LaTeX fixes in Overleaf and review |
+| 2026-12-05 | Leo | experiment scripts | 0.5 | Renamed the poster RQ3 figure to `rq3_calibration_base` in `scripts/make_poster_figures.py` so the report's figure is the one the script writes; checked the regenerated figure and reran tests |
