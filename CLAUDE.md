@@ -111,11 +111,11 @@ No grace days on project work. Late: 1-5 days = 90/75/55/30/0%.
   move-match; report test with both expected and sampled estimates.
 - **GRPO reward:** humans at k mostly play good moves and occasionally blunder, so match the
   *distribution* p_k(loss), not its mean. Reward r(m) = log p_k(loss(m)) - log q_k(loss(m)),
-  where q_k is the model's own loss histogram at k from its samples (maximizing E[r] minimizes
+  where q_k is the model's own loss histogram at k (see GRPO details; maximizing E[r] minimizes
   KL(q || p_k)). Naive rewards fail: closeness to the mean loss teaches steady middling play;
   log p_k(loss) alone makes nearly every move perfect.
   Group size G = 8, KL to the reference policy (beta about 0.05), LoRA rank 16 on attention +
-  MLP. Develop on Allie-small (87M params; "124M" counts GPT-2's full vocab), final runs on
+  MLP. Develop on Allie-small (124M as the Allie paper counts it; 87M with its 2k vocab), final runs on
   medium (355M). Headline is sampled G = 8; `exact: true` is reported as an ablation.
 - **GRPO details** (`src/imitation/train/`): loss buckets with lower edges 0, 1, 2, 5, 10, 20,
   40 Win%; p_k and q_k are mixed with 1% uniform. q_k is a running average of the policy's exact

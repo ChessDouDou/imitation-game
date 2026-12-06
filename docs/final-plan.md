@@ -78,7 +78,7 @@ freely. Each of us must still be able to explain any part of the code and result
 | 3 | Methods: per-bin tau(k), g(k) and GRPO density-ratio reward | | reward equation | Jeffrey |
 | 4 | RQ1: released models are miscalibrated | C3, C4 | `calibration.pdf` | Leo |
 | 5 | RQ2: decoding fixes most bins, not the top | C5, C6 | `rq2_calibration.pdf` | Leo |
-| 6 | RQ3: GRPO lowers sampling error, ceiling stays | C8-C11 | `rq3_calibration.pdf`, `grpo_seeds.tex` | Jeffrey |
+| 6 | RQ3: GRPO lowers sampling error, ceiling stays | C8-C11 | `poster/rq3_calibration_base.pdf`, `grpo_seeds.tex` | Jeffrey |
 | 7 | Independent check: round-robin ratings, and why it is compressed | C12, C13 | `roundrobin-methods-*_ratings.pdf` | Andrew |
 | 8 | Trade-off: calibration vs move-match | C7 | `tradeoff.pdf` | Leo |
 | 9 | Takeaways, limitations, AI use and human work | limitations | none | Jeffrey |
